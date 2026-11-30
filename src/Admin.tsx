@@ -138,21 +138,33 @@ const [editingEvent, setEditingEvent] = useState<SchoolEvent | null>(null);
 const [eventEditFile, setEventEditFile] = useState<File | null>(null);
 useEffect(() => {
   let mounted = true
+
   async function checkSession() {
     const {
       data: { session },
     } = await supabase.auth.getSession()
+
     if (!mounted) return
-    setLoggedIn(!!session)
+
+    const isAdmin =
+      session?.user?.app_metadata?.role === 'admin'
+
+    setLoggedIn(isAdmin)
   }
+
   checkSession()
+
   const {
     data: { subscription },
   } = supabase.auth.onAuthStateChange((_event, session) => {
     if (mounted) {
-      setLoggedIn(!!session)
+      const isAdmin =
+        session?.user?.app_metadata?.role === 'admin'
+
+      setLoggedIn(isAdmin)
     }
   })
+
   return () => {
     mounted = false
     subscription.unsubscribe()
