@@ -215,12 +215,11 @@ const [, setSchoolRooms] = useState<SchoolRoom[]>([]);  const [events, setEvents
     }
   };
 
-  const checkDevTools = () => {
-    const widthGap = window.outerWidth - window.innerWidth;
-    const heightGap = window.outerHeight - window.innerHeight;
+ const checkDevTools = () => {
+  const widthGap = window.outerWidth - window.innerWidth;
 
-    setDevToolsDetected(widthGap > 160 || heightGap > 160);
-  };
+  setDevToolsDetected(widthGap > 250);
+};
 
   document.addEventListener("keydown", blockKeys, true);
   window.addEventListener("resize", checkDevTools);
