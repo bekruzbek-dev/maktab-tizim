@@ -202,33 +202,7 @@ const [, setSchoolRooms] = useState<SchoolRoom[]>([]);  const [events, setEvents
 }, [])
 
 
-  useEffect(() => {
-  const blockKeys = (e: KeyboardEvent) => {
-    if (
-      e.key === "F12" ||
-      (e.ctrlKey && e.shiftKey &&
-        ["I", "J", "C"].includes(e.key.toUpperCase())) ||
-      (e.ctrlKey && e.key.toUpperCase() === "U")
-    ) {
-      e.preventDefault();
-      e.stopPropagation();
-    }
-  };
-
-
-  document.addEventListener("keydown", blockKeys, true);
-  window.addEventListener("resize", checkDevTools);
-
-  checkDevTools();
-
-  const timer = window.setInterval(checkDevTools, 1000);
-
-  return () => {
-    document.removeEventListener("keydown", blockKeys, true);
-    window.removeEventListener("resize", checkDevTools);
-    window.clearInterval(timer);
-  };
-}, []);
+ 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
