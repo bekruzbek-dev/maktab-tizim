@@ -138,6 +138,7 @@ function App() {
   const [showAllEvents, setShowAllEvents] = useState(false);
 const [, setSchoolRooms] = useState<SchoolRoom[]>([]);  const [events, setEvents] = useState<SchoolEvent[]>([]);
   const [schoolPages, setSchoolPages] = useState<SchoolPage[]>([]);
+  const [devToolsDetected, setDevToolsDetected] = useState(false);
 
   const currentPageSlug = useMemo(() => getCurrentSlug(), []);
   const currentPage = schoolPages.find(
@@ -200,6 +201,40 @@ const [, setSchoolRooms] = useState<SchoolRoom[]>([]);  const [events, setEvents
   }
 }, [])
 
+
+  useEffect(() => {
+  const blockKeys = (e: KeyboardEvent) => {
+    if (
+      e.key === "F12" ||
+      (e.ctrlKey && e.shiftKey &&
+        ["I", "J", "C"].includes(e.key.toUpperCase())) ||
+      (e.ctrlKey && e.key.toUpperCase() === "U")
+    ) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  };
+
+  const checkDevTools = () => {
+    const widthGap = window.outerWidth - window.innerWidth;
+    const heightGap = window.outerHeight - window.innerHeight;
+
+    setDevToolsDetected(widthGap > 160 || heightGap > 160);
+  };
+
+  document.addEventListener("keydown", blockKeys, true);
+  window.addEventListener("resize", checkDevTools);
+
+  checkDevTools();
+
+  const timer = window.setInterval(checkDevTools, 1000);
+
+  return () => {
+    document.removeEventListener("keydown", blockKeys, true);
+    window.removeEventListener("resize", checkDevTools);
+    window.clearInterval(timer);
+  };
+}, []);
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -966,6 +1001,59 @@ const [, setSchoolRooms] = useState<SchoolRoom[]>([]);  const [events, setEvents
           ↑
         </button>
       )}
+
+
+
+
+      {devToolsDetected && (
+  <div style={{
+    position: "fixed",
+    inset: 0,
+    zIndex: 999999,
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    padding: "20px",
+    background: "rgba(5, 10, 22, 0.94)",
+    backdropFilter: "blur(12px)",
+    color: "white",
+    textAlign: "center"
+  }}>
+    <div style={{
+      maxWidth: "430px",
+      width: "100%",
+      padding: "35px 25px",
+      borderRadius: "22px",
+      background: "#111827",
+      border: "1px solid #334155",
+      boxShadow: "0 20px 70px rgba(0,0,0,0.5)"
+    }}>
+      <div style={{ fontSize: "48px", marginBottom: "18px" }}>
+        ⚠️
+      </div>
+
+      <h2 style={{ fontSize: "23px", marginBottom: "15px" }}>
+        Dasturchi asboblari (DevTools) aniqlandi
+      </h2>
+
+      <p style={{ color: "#cbd5e1", lineHeight: 1.7 }}>
+        Xavfsizlik maqsadida dasturchi asboblaridan foydalanish
+        cheklangan. Davom etish uchun DevTools panelini yoping.
+      </p>
+
+      <div style={{
+        marginTop: "25px",
+        padding: "15px",
+        borderRadius: "12px",
+        background: "rgba(239,68,68,0.12)",
+        color: "#fca5a5",
+        fontSize: "14px"
+      }}>
+        Panel yopilgach, sayt avtomatik tiklanadi.
+      </div>
+    </div>
+  </div>
+)}
     </div>
   );
 }
