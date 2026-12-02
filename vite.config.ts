@@ -5,3 +5,16 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   plugins: [react()],
 })
+
+
+
+export default defineConfig({
+  build: {
+    minify: 'terser',
+    terserOptions: {
+      compress: true,
+      mangle: true,
+    },
+    sourcemap: false,
+  },
+})
