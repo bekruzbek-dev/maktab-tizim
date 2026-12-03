@@ -3160,7 +3160,7 @@ footer {
   grid-column: auto;
   grid-row: auto;
   width: 100%;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 5 / 4;
   height: auto;
   min-width: 0;
   border-radius: 18px;
@@ -3192,7 +3192,7 @@ footer {
 
   .gallery-section .gallery-item,
   .gallery-section .gallery-item.large {
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 5 / 4;
     height: auto;
   }
 }
