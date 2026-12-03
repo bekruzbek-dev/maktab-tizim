@@ -182,24 +182,47 @@ const [, setSchoolRooms] = useState<SchoolRoom[]>([]);  const [events, setEvents
   }, []);
 
 
+  // Brauzerning ayrim Developer Tools yorliqlarini faqat to'sqinlik qilish
+  // darajasida cheklaydi. Bu haqiqiy xavfsizlik chegarasi hisoblanmaydi.
   useEffect(() => {
-  const blockKeys = (e: KeyboardEvent) => {
-    if (
-      e.key === 'F12' ||
-      (e.ctrlKey && e.shiftKey && ['I', 'J', 'C'].includes(e.key.toUpperCase())) ||
-      (e.ctrlKey && e.key.toUpperCase() === 'U')
-    ) {
-      e.preventDefault()
-      e.stopPropagation()
-    }
-  }
+    const blockKeys = (event: KeyboardEvent) => {
+      const key = event.key.toUpperCase();
+      const devToolsShortcut =
+        event.key === "F12" ||
+        ((event.ctrlKey || event.metaKey) &&
+          event.shiftKey &&
+          ["I", "J", "C", "K", "E"].includes(key)) ||
+        ((event.ctrlKey || event.metaKey) && key === "U") ||
+        (event.metaKey && event.altKey && ["I", "J", "C"].includes(key));
 
-  document.addEventListener('keydown', blockKeys, true)
+      if (devToolsShortcut) {
+        event.preventDefault();
+        event.stopPropagation();
+        event.stopImmediatePropagation();
+      }
+    };
 
-  return () => {
-    document.removeEventListener('keydown', blockKeys, true)
-  }
-}, [])
+    const blockContextMenu = (event: MouseEvent) => {
+      const target = event.target;
+      if (
+        target instanceof HTMLElement &&
+        (target.isContentEditable ||
+          target.closest("input, textarea, select, [contenteditable='true']"))
+      ) {
+        return;
+      }
+
+      event.preventDefault();
+    };
+
+    document.addEventListener("keydown", blockKeys, true);
+    document.addEventListener("contextmenu", blockContextMenu, true);
+
+    return () => {
+      document.removeEventListener("keydown", blockKeys, true);
+      document.removeEventListener("contextmenu", blockContextMenu, true);
+    };
+  }, []);
 
 
  
