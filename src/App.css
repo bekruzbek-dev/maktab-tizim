@@ -697,7 +697,6 @@ nav a:hover {
   line-height: 1.8;
   font-size: 17px;
 }
-
 .about-text p + p {
   margin-top: 20px;
 }
@@ -1397,8 +1396,7 @@ nav a:hover {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 28px;
   width: 100%;
-  margin-top: 50px;
-}
+  margin-top: 50px;}
 
 /*
   Eslatma: padding va gap eski dizayndan qolgan. Rasm kartaning
@@ -2097,8 +2095,7 @@ nav a:hover {
     radial-gradient(circle at 50% 30%, rgba(59, 130, 246, 0.18), transparent 35%),
     linear-gradient(145deg, #eff6ff, #dbeafe);
   color: #2563eb;
-  font-size: 70px;
-}
+  font-size: 70px;}
 
 .leadership-info {
   position: relative;
@@ -2797,8 +2794,7 @@ footer {
   line-height: 1.5;
 }
 
-.footer-bottom {
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+.footer-bottom {  border-top: 1px solid rgba(255, 255, 255, 0.1);
   padding: 22px 0;
   display: flex;
   justify-content: space-between;
@@ -3145,5 +3141,67 @@ footer {
 
   .admin-leadership-item button {
     margin-top: 10px;
+  }
+}
+
+/* ==========================================================
+   GALEREYA — BIR XIL O'LCHAMLI 3 USTUNLI GRID
+   ========================================================== */
+.gallery-section .gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: auto;
+  gap: 22px;
+  align-items: stretch;
+}
+
+.gallery-section .gallery-item,
+.gallery-section .gallery-item.large {
+  grid-column: auto;
+  grid-row: auto;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  height: auto;
+  min-width: 0;
+  border-radius: 18px;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.10);
+  background: #f1f5f9;
+}
+
+.gallery-section .gallery-item img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+@media (max-width: 1000px) {
+  .gallery-section .gallery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: none;
+    gap: 18px;
+  }
+}
+
+@media (max-width: 768px) {
+  .gallery-section .gallery-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .gallery-section .gallery-item,
+  .gallery-section .gallery-item.large {
+    aspect-ratio: 4 / 3;
+    height: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gallery-section .gallery-item img {
+    transition: none;
+  }
+  .gallery-section .gallery-item:hover img {
+    transform: none;
   }
 }
