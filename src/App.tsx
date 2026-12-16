@@ -128,6 +128,10 @@ function App() {
   const [schoolSettings, setSchoolSettings] = useState<SchoolSettings | null>(null);
   const [heroImage, setHeroImage] = useState("/images.jpg");
   const [loading, setLoading] = useState(true);
+  const [initialDataReady, setInitialDataReady] = useState(false);
+  const [initialLoaderVisible, setInitialLoaderVisible] = useState(true);
+  const [preloadedImageCount, setPreloadedImageCount] = useState(0);
+  const [preloadImageTotal, setPreloadImageTotal] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const [showTop, setShowTop] = useState(false);
   const [selectedImage, setSelectedImage] = useState<number | null>(null);
@@ -148,14 +152,16 @@ const [, setSchoolRooms] = useState<SchoolRoom[]>([]);  const [events, setEvents
 
 
   useEffect(() => {
-    void loadNews();
-    void loadSchoolSettings();
-    void loadGalleryImages();
-    void loadRooms();
-    void loadLeadership();
-    void loadEvents();
-    void loadAchievements();
-    void loadSchoolPages();
+    void Promise.allSettled([
+      loadNews(),
+      loadSchoolSettings(),
+      loadGalleryImages(),
+      loadRooms(),
+      loadLeadership(),
+      loadEvents(),
+      loadAchievements(),
+      loadSchoolPages(),
+    ]).then(() => setInitialDataReady(true));
 
     const elements = document.querySelectorAll(".scroll-reveal");
     const observer = new IntersectionObserver(
@@ -258,6 +264,60 @@ const [, setSchoolRooms] = useState<SchoolRoom[]>([]);  const [events, setEvents
     const remoteImage = schoolSettings?.school_image_url;
     setHeroImage(remoteImage || "/images.jpg");
   }, [schoolSettings?.school_image_url]);
+
+  useEffect(() => {
+    if (!initialDataReady) return;
+
+    const imageUrls = Array.from(new Set([
+      heroImage,
+      ...news.map((item) => item.image_url),
+      ...galleryImages.map((item) => item.image_url),
+      ...leadership.map((item) => item.image_url),
+      ...achievements.map((item) => item.image_url),
+      ...events.map((item) => item.image_url),
+      ...schoolPages.map((page) => page.image_url),
+    ].filter((url): url is string => Boolean(url))));
+
+    let finished = false;
+    let completed = 0;
+    setPreloadImageTotal(imageUrls.length);
+    setPreloadedImageCount(0);
+
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      setInitialLoaderVisible(false);
+    };
+
+    const timeout = window.setTimeout(finish, 15000);
+    if (imageUrls.length === 0) {
+      window.clearTimeout(timeout);
+      finish();
+      return;
+    }
+
+    const imageTasks = imageUrls.map((url) => new Promise<void>((resolve) => {
+      const image = new Image();
+      const settle = () => {
+        completed += 1;
+        setPreloadedImageCount(completed);
+        resolve();
+      };
+      image.onload = settle;
+      image.onerror = settle;
+      image.src = url;
+      if (image.complete) settle();
+    }));
+
+    void Promise.all(imageTasks).then(() => {
+      window.clearTimeout(timeout);
+      finish();
+    });
+
+    return () => window.clearTimeout(timeout);
+  }, [initialDataReady, heroImage, news, galleryImages, leadership, achievements, events, schoolPages]);
+
+
 
   async function loadAchievements() {
     const { data, error } = await supabase
@@ -394,6 +454,7 @@ const [, setSchoolRooms] = useState<SchoolRoom[]>([]);  const [events, setEvents
   // CMS orqali yaratilgan dinamik sahifani ko'rsatish
   if (currentPage && !staticPageSlugs.has(currentPageSlug)) {
     return (
+      <>
       <div className="site">
         <header className="navbar">
           <div className="container nav-inner">
@@ -449,6 +510,22 @@ const [, setSchoolRooms] = useState<SchoolRoom[]>([]);  const [events, setEvents
           </div>
         </footer>
       </div>
+      {initialLoaderVisible && (
+        <div className="site-initial-loader" role="status" aria-live="polite">
+          <div className="site-loader-logo"><span>7</span></div>
+          <p className="site-loader-kicker">BALIҚCHI TUMANI</p>
+          <h2>7-MAKTAB</h2>
+          <p className="site-loader-message">Maktab sayti yuklanmoqda...</p>
+          <div className="site-loader-spinner" aria-hidden="true" />
+          <div className="site-loader-progress">
+            <span style={{ width: preloadImageTotal ? `${Math.round((preloadedImageCount / preloadImageTotal) * 100)}%` : "8%" }} />
+          </div>
+          <small>{initialDataReady
+            ? `${preloadedImageCount} / ${preloadImageTotal} ta rasm yuklandi`
+            : "Ma’lumotlar yuklanmoqda..."}</small>
+        </div>
+      )}
+      </>
     );
   }
 
@@ -456,6 +533,7 @@ const [, setSchoolRooms] = useState<SchoolRoom[]>([]);  const [events, setEvents
   
 
   return (
+    <>
     <div className="site">
       <header className="navbar">
         <div className="container nav-inner">
@@ -998,6 +1076,22 @@ const [, setSchoolRooms] = useState<SchoolRoom[]>([]);  const [events, setEvents
 
       
     </div>
+    {initialLoaderVisible && (
+        <div className="site-initial-loader" role="status" aria-live="polite">
+          <div className="site-loader-logo"><span>7</span></div>
+          <p className="site-loader-kicker">BALIҚCHI TUMANI</p>
+          <h2>7-MAKTAB</h2>
+          <p className="site-loader-message">Maktab sayti yuklanmoqda...</p>
+          <div className="site-loader-spinner" aria-hidden="true" />
+          <div className="site-loader-progress">
+            <span style={{ width: preloadImageTotal ? `${Math.round((preloadedImageCount / preloadImageTotal) * 100)}%` : "8%" }} />
+          </div>
+          <small>{initialDataReady
+            ? `${preloadedImageCount} / ${preloadImageTotal} ta rasm yuklandi`
+            : "Ma’lumotlar yuklanmoqda..."}</small>
+        </div>
+      )}
+    </>
   );
 }
 
