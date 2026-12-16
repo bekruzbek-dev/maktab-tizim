@@ -3215,35 +3215,24 @@ footer {
   transform: none;
 }
 
-/* Rahbariyat kartochkalari: barcha suratlar uchun bir xil balandlik */
+/* Rahbariyat: barcha rasmlar bir xil ramkada, toza fon bilan */
 .leadership-image-frame {
-  position: relative;
-  isolation: isolate;
   width: 100%;
   height: 330px;
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: #e9eef5;
+  background: #e9eef5;
 }
 
 .leadership-image-frame::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: -12px;
-  background-image: inherit;
-  background-position: center;
-  background-size: cover;
-  filter: blur(12px);
-  opacity: 0.55;
+  content: none !important;
+  display: none !important;
 }
 
 .leadership-image-frame > img {
   display: block;
-  position: relative;
-  z-index: 1;
   width: 100%;
   height: 100%;
   object-fit: contain;
@@ -3253,10 +3242,6 @@ footer {
 
 .leadership-card:hover .leadership-image-frame > img {
   transform: none !important;
-}
-
-.leadership-card::after {
-  display: none;
 }
 
 @media (max-width: 1050px) {
