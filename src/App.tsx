@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "./supabase";
+import { useLanguage } from "./i18n";
 import "./Maktab.css";
 
 export type SchoolPage = {
@@ -124,6 +125,7 @@ function getCurrentSlug() {
 }
 
 function App() {
+  const { language, setLanguage, tr } = useLanguage();
   const [news, setNews] = useState<News[]>([]);
   const [schoolSettings, setSchoolSettings] = useState<SchoolSettings | null>(null);
   const [heroImage, setHeroImage] = useState("/images.jpg");
@@ -463,7 +465,7 @@ const [, setSchoolRooms] = useState<SchoolRoom[]>([]);  const [events, setEvents
             </a>
 
             <nav className="nav-menu">
-              <a href="/">Bosh sahifa</a>
+              <a href="/">{tr("Bosh sahifa", "Главная", "Home")}</a>
              
             </nav>
           </div>
@@ -543,22 +545,23 @@ const [, setSchoolRooms] = useState<SchoolRoom[]>([]);  const [events, setEvents
           </a>
 
           <nav id="main-navigation" className={menuOpen ? "nav-menu open" : "nav-menu"}>
-            <a href="#home" onClick={() => setMenuOpen(false)}>Bosh sahifa</a>
-            <a href="#about" onClick={() => setMenuOpen(false)}>Maktab haqida</a>
-            <a href="#director" onClick={() => setMenuOpen(false)}>Rahbariyat</a>
-            <a href="#news" onClick={() => setMenuOpen(false)}>Yangiliklar</a>
-            <a href="#events" onClick={() => setMenuOpen(false)}>Tadbirlar</a>
-            <a href="#gallery" onClick={() => setMenuOpen(false)}>Galereya</a>
-            <a href="#achievements" onClick={() => setMenuOpen(false)}>Yutuqlar</a>
+            <a href="#home" onClick={() => setMenuOpen(false)}>{tr("Bosh sahifa", "Главная", "Home")}</a>
+            <a href="#about" onClick={() => setMenuOpen(false)}>{tr("Maktab haqida", "О школе", "About school")}</a>
+            <a href="#director" onClick={() => setMenuOpen(false)}>{tr("Rahbariyat", "Руководство", "Leadership")}</a>
+            <a href="#news" onClick={() => setMenuOpen(false)}>{tr("Yangiliklar", "Новости", "News")}</a>
+            <a href="#events" onClick={() => setMenuOpen(false)}>{tr("Tadbirlar", "Мероприятия", "Events")}</a>
+            <a href="#gallery" onClick={() => setMenuOpen(false)}>{tr("Galereya", "Галерея", "Gallery")}</a>
+            <a href="#achievements" onClick={() => setMenuOpen(false)}>{tr("Yutuqlar", "Достижения", "Achievements")}</a>
 
             
-            <a href="#contact" onClick={() => setMenuOpen(false)}>Aloqa</a>
+            <a href="#contact" onClick={() => setMenuOpen(false)}>{tr("Aloqa", "Контакты", "Contact")}</a>
         
 
             
 
           </nav>
 
+          <select aria-label="Tilni tanlash" value={language} onChange={(e) => setLanguage(e.target.value as "uz" | "ru" | "en")} style={{ marginLeft: "auto", padding: "8px", borderRadius: "8px" }}><option value="uz">🇺🇿 UZ</option><option value="ru">🇷🇺 RU</option><option value="en">🇬🇧 EN</option></select>
           <button
             type="button"
             className="menu-button"
@@ -586,7 +589,7 @@ const [, setSchoolRooms] = useState<SchoolRoom[]>([]);  const [events, setEvents
                 Bilimli, faol va zamonaviy fikrlaydigan yosh avlodni tarbiyalash — bizning asosiy maqsadimiz.
               </p>
               <div className="hero-buttons">
-                <a href="#about" className="primary-btn">Maktab haqida</a>
+                <a href="#about" className="primary-btn">{tr("Maktab haqida", "О школе", "About school")}</a>
                 <a href="#news" className="secondary-btn">Yangiliklarni ko‘rish</a>
               </div>
             </div>
@@ -1033,18 +1036,18 @@ const [, setSchoolRooms] = useState<SchoolRoom[]>([]);  const [events, setEvents
 
             <div className="footer-column">
               <h3>Tezkor havolalar</h3>
-              <a href="#home">Bosh sahifa</a>
-              <a href="#about">Maktab haqida</a>
-              <a href="#news">Yangiliklar</a>
-              <a href="#gallery">Galereya</a>
+              <a href="#home">{tr("Bosh sahifa", "Главная", "Home")}</a>
+              <a href="#about">{tr("Maktab haqida", "О школе", "About school")}</a>
+              <a href="#news">{tr("Yangiliklar", "Новости", "News")}</a>
+              <a href="#gallery">{tr("Galereya", "Галерея", "Gallery")}</a>
             </div>
 
             <div className="footer-column">
               <h3>Maktab</h3>
-              <a href="#leadership">Rahbariyat</a>
-              <a href="#events">Tadbirlar</a>
-              <a href="#achievements">Yutuqlar</a>
-              <a href="#contact">Aloqa</a>
+              <a href="#leadership">{tr("Rahbariyat", "Руководство", "Leadership")}</a>
+              <a href="#events">{tr("Tadbirlar", "Мероприятия", "Events")}</a>
+              <a href="#achievements">{tr("Yutuqlar", "Достижения", "Achievements")}</a>
+              <a href="#contact">{tr("Aloqa", "Контакты", "Contact")}</a>
             </div>
 
             <div className="footer-column footer-contact">
