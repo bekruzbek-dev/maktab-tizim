@@ -3201,3 +3201,73 @@ footer {
     transform: none;
   }
 }
+
+
+/* 7-MAKTAB: qidiruv, rejim, qulaylik va yangi bo'limlar */
+:root { --accessibility-font-scale: 1; }
+body { font-size: calc(16px * var(--accessibility-font-scale)); }
+.site-tools { display:flex; align-items:center; justify-content:space-between; gap:16px; padding-top:12px; padding-bottom:12px; position:relative; z-index:90; }
+.site-search-wrap { position:relative; display:flex; width:min(420px,100%); }
+.site-search-wrap input { width:100%; min-width:0; padding:12px 44px 12px 15px; border:1px solid #dbe3ed; border-radius:12px; background:#fff; color:#172033; font:inherit; }
+.site-search-wrap>button { position:absolute; right:5px; top:5px; bottom:5px; width:36px; border:0; border-radius:9px; background:#2563eb; color:white; font-size:22px; cursor:pointer; }
+.site-search-results,.notification-panel { position:absolute; top:calc(100% + 8px); left:0; z-index:120; width:min(420px,90vw); max-height:340px; overflow:auto; padding:10px; border:1px solid #dbe3ed; border-radius:14px; background:#fff; color:#172033; box-shadow:0 16px 40px rgba(15,23,42,.16); }
+.site-search-results a,.notification-panel a { display:flex; flex-direction:column; gap:3px; padding:10px; border-radius:9px; }
+.site-search-results a:hover,.notification-panel a:hover { background:#eff6ff; }
+.site-search-results small,.notification-panel small { color:#64748b; }
+.site-search-results p,.notification-panel p { padding:12px; color:#64748b; }
+.site-tool-actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.site-tool-button,.font-size-tools button { border:1px solid #dbe3ed; border-radius:10px; background:#fff; color:#334155; padding:9px 12px; font:inherit; cursor:pointer; }
+.site-tool-button b { margin-left:5px; padding:2px 6px; border-radius:20px; background:#2563eb; color:#fff; font-size:11px; }
+.notification-wrap { position:relative; }
+.notification-panel { left:auto; right:0; width:min(340px,90vw); }
+.notification-panel>a { border-bottom:1px solid #eef2f7; }
+.font-size-tools { display:flex; align-items:center; gap:7px; color:#64748b; font-size:12px; }
+.font-size-tools button { padding:8px 10px; font-weight:700; }
+.school-calendar-section { background:#f8fafc; }
+.calendar-controls { display:flex; align-items:center; gap:12px; }
+.calendar-controls button,.gallery-slide-prev,.gallery-slide-next { border:0; border-radius:10px; background:#2563eb; color:#fff; padding:9px 13px; cursor:pointer; }
+.school-calendar-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:7px; }
+.school-calendar-grid>strong { padding:9px; text-align:center; color:#64748b; }
+.calendar-day { min-height:82px; padding:8px; border:1px solid #e2e8f0; border-radius:10px; background:#fff; overflow:hidden; }
+.calendar-day>span { display:block; font-weight:800; margin-bottom:4px; }
+.calendar-day small { display:block; margin-top:3px; padding:3px 5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; border-radius:5px; background:#dbeafe; color:#1d4ed8; font-size:10px; }
+.calendar-day.empty { background:transparent; border-color:transparent; }
+.gallery-slideshow { position:relative; max-width:900px; margin:0 auto 28px; overflow:hidden; border-radius:18px; background:#0f172a; }
+.gallery-slideshow>img { display:block; width:100%; height:clamp(230px,48vw,520px); object-fit:cover; }
+.gallery-slideshow-caption { position:absolute; left:0; right:0; bottom:0; display:flex; justify-content:space-between; padding:35px 18px 16px; color:white; background:linear-gradient(transparent,rgba(0,0,0,.75)); }
+.gallery-slide-prev,.gallery-slide-next { position:absolute; top:50%; transform:translateY(-50%); background:rgba(15,23,42,.75); font-size:22px; }
+.gallery-slide-prev { left:12px; } .gallery-slide-next { right:12px; }
+.gallery-autoplay { position:absolute; top:12px; right:12px; padding:9px 12px; border:0; border-radius:9px; background:rgba(15,23,42,.78); color:white; cursor:pointer; }
+.public-contact-form { display:grid; gap:12px; max-width:720px; margin:28px auto 0; padding:24px; border:1px solid #e2e8f0; border-radius:18px; background:#fff; }
+.public-contact-form h3 { font-size:22px; }
+.public-contact-form>p { color:#64748b; }
+.public-contact-form label { display:grid; gap:6px; font-weight:600; }
+.public-contact-form input,.public-contact-form textarea { width:100%; padding:12px; border:1px solid #cbd5e1; border-radius:9px; font:inherit; background:#fff; color:#172033; }
+.public-contact-form button { padding:13px 18px; border:0; border-radius:10px; background:#2563eb; color:#fff; font-weight:700; cursor:pointer; }
+.public-contact-form button:disabled { opacity:.6; cursor:wait; }
+.contact-feedback { color:#166534; }
+.contact-honeypot { position:absolute!important; width:1px!important; height:1px!important; overflow:hidden!important; clip-path:inset(50%)!important; }
+.sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+html[data-theme="dark"] body,html[data-theme="dark"] .site { background:#0f172a; color:#e2e8f0; }
+html[data-theme="dark"] .navbar,html[data-theme="dark"] .nav-menu,html[data-theme="dark"] .site-tools,
+html[data-theme="dark"] .site-search-wrap input,html[data-theme="dark"] .site-tool-button,
+html[data-theme="dark"] .font-size-tools button,html[data-theme="dark"] .public-contact-form,
+html[data-theme="dark"] .public-contact-form input,html[data-theme="dark"] .public-contact-form textarea,
+html[data-theme="dark"] .calendar-day,html[data-theme="dark"] .site-search-results,
+html[data-theme="dark"] .notification-panel { background:#1e293b; color:#e2e8f0; border-color:#334155; }
+html[data-theme="dark"] .hero,html[data-theme="dark"] .school-calendar-section { background:#111c30; }
+html[data-theme="dark"] .section,html[data-theme="dark"] .contact-section { color:#e2e8f0; }
+html[data-theme="dark"] .section h2,html[data-theme="dark"] .section h3,html[data-theme="dark"] .contact-section h2 { color:#f8fafc; }
+html[data-theme="dark"] .hero-description,html[data-theme="dark"] .gallery-description,
+html[data-theme="dark"] .public-contact-form>p { color:#cbd5e1; }
+@media (max-width:700px) {
+ .site-tools { align-items:stretch; flex-direction:column; }
+ .site-search-wrap { width:100%; }
+ .site-tool-actions { justify-content:space-between; }
+ .site-tool-button span { font-size:12px; }
+ .school-calendar-grid { gap:3px; }
+ .calendar-day { min-height:62px; padding:4px; }
+ .calendar-day small { font-size:9px; }
+ .calendar-controls { width:100%; justify-content:flex-end; }
+ .public-contact-form { padding:16px; }
+}
