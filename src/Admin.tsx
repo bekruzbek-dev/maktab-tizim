@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
-import { useLanguage } from './i18n'
 import './Admin.css'
 import './AdminGalleryEdit.css'
     type SchoolSettings = {
@@ -75,7 +74,6 @@ type SchoolEvent = {
   created_at: string;
 };
 function Admin() {
-  const { language, setLanguage, tr } = useLanguage()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [loggedIn, setLoggedIn] = useState(false)
@@ -1366,7 +1364,6 @@ async function login() {
   <div className="admin-layout">
     {/* SIDEBAR */}
     <aside className="admin-sidebar">
-      <div style={{ padding: "12px" }}><select aria-label="Tilni tanlash" value={language} onChange={(e) => setLanguage(e.target.value as "uz" | "ru" | "en")}><option value="uz">🇺🇿 O‘zbekcha</option><option value="ru">🇷🇺 Русский</option><option value="en">🇬🇧 English</option></select></div>
       <div className="sidebar-logo">
         <div className="school-icon">🏫</div>
         <div>
@@ -1380,14 +1377,14 @@ async function login() {
     className={activeSection === 'dashboard' ? 'active' : ''}
     onClick={() => setActiveSection('dashboard')}
   >
-    📊 <span>{tr("Boshqaruv paneli", "Панель управления", "Dashboard")}</span>
+    📊 <span>Boshqaruv paneli</span>
   </a>
   <a
     href="#news"
     className={activeSection === 'news' ? 'active' : ''}
     onClick={() => setActiveSection('news')}
   >
-    📰 <span>{tr("Yangiliklar", "Новости", "News")}</span>
+    📰 <span>Yangiliklar</span>
   </a>
 <a
   href="#events"
@@ -1398,28 +1395,28 @@ async function login() {
   }
   onClick={() => setActiveSection("events")}
 >
-  📅 <span>{tr("Tadbirlar", "Мероприятия", "Events")}</span>
+  📅 <span>Tadbirlar</span>
 </a>
   <a
     href="#images"
     className={activeSection === 'images' ? 'active' : ''}
     onClick={() => setActiveSection('images')}
   >
-    🖼️ <span>{tr("Rasmlar", "Изображения", "Images")}</span>
+    🖼️ <span>Rasmlar</span>
   </a>
   <a
     href="#school"
     className={activeSection === 'school' ? 'active' : ''}
     onClick={() => setActiveSection('school')}
   >
-    🏫 <span>{tr("Maktab haqida", "О школе", "About school")}</span>
+    🏫 <span>Maktab haqida</span>
   </a>
   <a
     href="#leadership"
     className={activeSection === 'leadership' ? 'active' : ''}
     onClick={() => setActiveSection('leadership')}
   >
-    👨‍💼 <span>{tr("Rahbariyat", "Руководство", "Leadership")}</span>
+    👨‍💼 <span>Rahbariyat</span>
   </a>
  
 <a
@@ -1433,21 +1430,21 @@ async function login() {
     setActiveSection('achievements')
   }
 >
-  🏆 <span>{tr("Yutuqlar", "Достижения", "Achievements")}</span>
+  🏆 <span>Yutuqlar</span>
 </a>
   <a
     href="#contact"
     className={activeSection === 'contact' ? 'active' : ''}
     onClick={() => setActiveSection('contact')}
   >
-    📞 <span>{tr("Aloqa", "Контакты", "Contact")}</span>
+    📞 <span>Aloqa</span>
   </a>
   <a
     href="#settings"
     className={activeSection === 'settings' ? 'active' : ''}
     onClick={() => setActiveSection('settings')}
   >
-    ⚙️ <span>{tr("Sozlamalar", "Настройки", "Settings")}</span>
+    ⚙️ <span>Sozlamalar</span>
   </a>
 </nav>
       <div className="sidebar-bottom">
