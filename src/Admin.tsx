@@ -73,6 +73,15 @@ type SchoolEvent = {
   image_url: string | null;
   created_at: string;
 };
+type ContactMessage = {
+  id: number;
+  name: string;
+  email: string | null;
+  phone: string | null;
+  message: string;
+  status: "new" | "read" | "answered";
+  created_at: string;
+};
 function Admin() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -128,6 +137,9 @@ const [newPassword, setNewPassword] = useState('')
 const [confirmPassword, setConfirmPassword] = useState('')
 const [settingsLoading, setSettingsLoading] = useState(false)
 const [events, setEvents] = useState<SchoolEvent[]>([]);
+const [contactMessages, setContactMessages] = useState<ContactMessage[]>([]);
+const [contactMessagesLoading, setContactMessagesLoading] = useState(false);
+const [securityEventsCount, setSecurityEventsCount] = useState<number | null>(null);
 const [eventTitle, setEventTitle] = useState("");
 const [eventDescription, setEventDescription] = useState("");
 const [eventDate, setEventDate] = useState("");
@@ -179,6 +191,8 @@ useEffect(() => {
   loadLeadership()
   loadAchievements()
   loadAccountSettings()
+  loadContactMessages()
+  loadSecurityEventsCount()
 }, [loggedIn])
 async function loadAchievements() {
   const { data, error } = await supabase
@@ -344,6 +358,37 @@ async function deleteEvent(event: SchoolEvent) {
   } finally {
     setEventLoading(false);
   }
+}
+async function loadContactMessages() {
+  setContactMessagesLoading(true);
+  const { data, error } = await supabase
+    .from("school_contact_messages")
+    .select("id,name,email,phone,message,status,created_at")
+    .order("created_at", { ascending: false })
+    .limit(100);
+  if (error) {
+    setMessage("Murojaatlarni yuklashda xato: " + error.message);
+  } else {
+    setContactMessages(data || []);
+  }
+  setContactMessagesLoading(false);
+}
+async function loadSecurityEventsCount() {
+  const { count, error } = await supabase
+    .from("school_security_events")
+    .select("id", { count: "exact", head: true });
+  if (!error) setSecurityEventsCount(count ?? 0);
+}
+async function updateContactMessageStatus(id: number, status: ContactMessage["status"]) {
+  const { error } = await supabase
+    .from("school_contact_messages")
+    .update({ status })
+    .eq("id", id);
+  if (error) {
+    setMessage("Murojaat holatini yangilashda xato: " + error.message);
+    return;
+  }
+  await loadContactMessages();
 }
 async function loadAccountSettings() {
   const {
@@ -1467,36 +1512,10 @@ async function login() {
       </div>
       {/* STATISTICS */}
       <section className="dashboard-stats" id="dashboard">
-        <div className="stat-card">
-          <div className="stat-icon">📰</div>
-          <div>
-            <span>Jami yangiliklar</span>
-            <strong>{news.length}</strong>
-          </div>
-        </div>
-        <div className="stat-card">
-          <div className="stat-icon">🖼️</div>
-          <div>
-            <span>Rasmli yangiliklar</span>
-            <strong>
-              {news.filter((item) => item.image_url).length}
-            </strong>
-          </div>
-        </div>
-        <div className="stat-card">
-          <div className="stat-icon">🏫</div>
-          <div>
-            <span>Maktab</span>
-            <strong>7</strong>
-          </div>
-        </div>
-        <div className="stat-card">
-          <div className="stat-icon">✅</div>
-          <div>
-            <span>Tizim</span>
-            <strong>Faol</strong>
-          </div>
-        </div>
+        <div className="stat-card"><div className="stat-icon">📰</div><div><span>Jami yangiliklar</span><strong>{news.length}</strong></div></div>
+        <div className="stat-card"><div className="stat-icon">📅</div><div><span>Tadbirlar</span><strong>{events.length}</strong></div></div>
+        <div className="stat-card"><div className="stat-icon">✉️</div><div><span>Yangi murojaatlar</span><strong>{contactMessages.filter((item) => item.status === "new").length}</strong></div></div>
+        <div className="stat-card"><div className="stat-icon">🛡️</div><div><span>Xavfsizlik qaydlari</span><strong>{securityEventsCount === null ? "—" : securityEventsCount}</strong></div></div>
       </section>
       {/* ADD NEWS */}
       <section className="admin-card" id="news">
@@ -2472,8 +2491,28 @@ onClick={addEvent}
   </section>
 )}
 {activeSection === 'contact' && (
+  <>
+  <section className="admin-card" id="contact-inbox">
+    <h2>✉️ Kelib tushgan murojaatlar</h2>
+    <p className="section-description">Sayt orqali yuborilgan murojaatlar. Shaxsiy ma’lumotlarni ehtiyotkorlik bilan ko‘ring.</p>
+    <button type="button" className="admin-button" onClick={loadContactMessages} disabled={contactMessagesLoading}>{contactMessagesLoading ? "Yuklanmoqda..." : "🔄 Yangilash"}</button>
+    {contactMessages.length === 0 ? <p>Hozircha murojaatlar yo‘q.</p> : contactMessages.map((item) => (
+      <article className="admin-card" key={item.id}>
+        <div className="admin-section-header">
+          <div><h3>{item.name}</h3><small>{new Date(item.created_at).toLocaleString("uz-UZ")}</small></div>
+          <strong>{item.status === "new" ? "Yangi" : item.status === "read" ? "Ko‘rildi" : "Javob berildi"}</strong>
+        </div>
+        <p>{item.message}</p>
+        {item.email && <p>Email: {item.email}</p>}
+        {item.phone && <p>Telefon: {item.phone}</p>}
+        <div className="admin-actions">
+          <button type="button" className="admin-button" onClick={() => updateContactMessageStatus(item.id, "read")}>Ko‘rildi</button>
+          <button type="button" className="admin-button" onClick={() => updateContactMessageStatus(item.id, "answered")}>Javob berildi</button>
+        </div>
+      </article>
+    ))}
+  </section>
   <section className="admin-card" id="contact">
-    <h2>📞 Aloqa</h2>
 <p className="section-description">
   Maktabning aloqa maʼlumotlarini boshqaring.
   Bu maʼlumotlar public saytdagi Aloqa bo‘limida ko‘rinadi.
@@ -2581,6 +2620,7 @@ onClick={addEvent}
   </p>
 ) : null}
   </section>
+  </>
 )}
 {activeSection === 'achievements' && (
   <section className="admin-card" id="achievements">
