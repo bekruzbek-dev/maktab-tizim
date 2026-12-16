@@ -1,0 +1,83 @@
+
+
+/* ==========================================================
+   23. SAYTNING BOSHLANG'ICH YUKLANISH EKRANI
+   ========================================================== */
+.site-initial-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: #f8fafc;
+  color: #172033;
+  text-align: center;
+}
+.site-loader-logo {
+  width: 76px;
+  height: 76px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 18px;
+  border-radius: 23px;
+  background: linear-gradient(135deg, #2563eb, #4f46e5);
+  color: #fff;
+  font-size: 42px;
+  font-weight: 900;
+  box-shadow: 0 14px 35px rgba(37, 99, 235, .24);
+}
+.site-loader-logo span { line-height: 1; }
+.site-loader-kicker {
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+.site-initial-loader h2 {
+  margin: 5px 0 8px;
+  color: #172033;
+  font-size: 30px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+.site-loader-message {
+  margin-bottom: 24px;
+  color: #64748b;
+  font-size: 14px;
+}
+.site-loader-spinner {
+  width: 34px;
+  height: 34px;
+  margin-bottom: 18px;
+  border: 3px solid #dbeafe;
+  border-top-color: #2563eb;
+  border-radius: 50%;
+  animation: siteLoaderSpin .8s linear infinite;
+}
+.site-loader-progress {
+  width: min(280px, 80vw);
+  height: 6px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: #e2e8f0;
+}
+.site-loader-progress span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #2563eb, #6366f1);
+  transition: width .2s ease;
+}
+.site-initial-loader small {
+  margin-top: 10px;
+  color: #64748b;
+  font-size: 12px;
+}
+@keyframes siteLoaderSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .site-loader-spinner { animation: none; }
+  .site-loader-progress span { transition: none; }
+}
