@@ -746,9 +746,13 @@ const [, setSchoolRooms] = useState<SchoolRoom[]>([]);  const [events, setEvents
               {leadership.map((person) => (
                 <div className="leadership-card" key={person.id}>
                   {person.image_url ? (
-                    <img src={person.image_url} alt={`${person.full_name} — ${person.position}`} loading="eager" decoding="async" width="600" height="700" />
+                    <div className="leadership-image-frame" style={{ backgroundImage: `url("${person.image_url}")` }}>
+                      <img src={person.image_url} alt={`${person.full_name} — ${person.position}`} loading="eager" decoding="async" width="600" height="700" />
+                    </div>
                   ) : (
-                    <div className="leadership-placeholder">👤</div>
+                    <div className="leadership-image-frame">
+                      <div className="leadership-placeholder">👤</div>
+                    </div>
                   )}
                   <div className="leadership-info">
                     <h3>{person.full_name}</h3>
