@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import type { FormEvent } from "react";
 import { supabase } from "./supabase";
 import "./Maktab.css";
 
@@ -338,7 +339,7 @@ const [, setSchoolRooms] = useState<SchoolRoom[]>([]);  const [events, setEvents
     return () => window.clearInterval(timer);
   }, [galleryAutoplay, galleryImages.length]);
 
-  async function submitContactMessage(event: React.FormEvent<HTMLFormElement>) {
+  async function submitContactMessage(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (contactWebsite.trim()) return;
     if (!contactName.trim() || !contactMessage.trim()) {
