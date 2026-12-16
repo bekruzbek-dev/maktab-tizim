@@ -133,6 +133,24 @@ function App() {
   const [preloadedImageCount, setPreloadedImageCount] = useState(0);
   const [preloadImageTotal, setPreloadImageTotal] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [siteSearch, setSiteSearch] = useState("");
+  const [showSearchResults, setShowSearchResults] = useState(false);
+  const [darkMode, setDarkMode] = useState(() => {
+    try { return localStorage.getItem("maktab-theme") === "dark"; } catch { return false; }
+  });
+  const [fontScale, setFontScale] = useState(100);
+  const [showNotifications, setShowNotifications] = useState(false);
+  const [gallerySlide, setGallerySlide] = useState(0);
+  const [galleryAutoplay, setGalleryAutoplay] = useState(false);
+  const [calendarMonth, setCalendarMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
+  const [contactName, setContactName] = useState("");
+  const [contactEmail, setContactEmail] = useState("");
+  const [contactPhone, setContactPhone] = useState("");
+  const [contactMessage, setContactMessage] = useState("");
+  const [contactSending, setContactSending] = useState(false);
+  const [contactFeedback, setContactFeedback] = useState("");
+  const [contactWebsite, setContactWebsite] = useState("");
+
   const [showTop, setShowTop] = useState(false);
   const [selectedImage, setSelectedImage] = useState<number | null>(null);
   const [selectedNews, setSelectedNews] = useState<News | null>(null);
@@ -148,6 +166,46 @@ const [, setSchoolRooms] = useState<SchoolRoom[]>([]);  const [events, setEvents
   const currentPage = schoolPages.find(
     (page) => page.is_active && page.slug === currentPageSlug,
   );
+
+  const searchResults = useMemo(() => {
+    const query = siteSearch.trim().toLocaleLowerCase("uz-UZ");
+    if (!query) return [];
+    return [
+      ...news.filter((item) => `${item.title} ${item.content}`.toLocaleLowerCase("uz-UZ").includes(query))
+        .map((item) => ({ title: item.title, detail: "Yangilik", href: "#news" })),
+      ...events.filter((item) => `${item.title} ${item.description || ""}`.toLocaleLowerCase("uz-UZ").includes(query))
+        .map((item) => ({ title: item.title, detail: "Tadbir", href: "#events" })),
+      ...leadership.filter((item) => `${item.full_name} ${item.position}`.toLocaleLowerCase("uz-UZ").includes(query))
+        .map((item) => ({ title: item.full_name, detail: item.position, href: "#leadership" })),
+      ...achievements.filter((item) => `${item.title} ${item.description || ""}`.toLocaleLowerCase("uz-UZ").includes(query))
+        .map((item) => ({ title: item.title, detail: "Yutuq", href: "#achievements" })),
+      ...schoolPages.filter((item) => `${item.title} ${item.description || ""} ${item.content}`.toLocaleLowerCase("uz-UZ").includes(query))
+        .map((item) => ({ title: item.title, detail: "Sahifa", href: `/${item.slug}` })),
+    ].slice(0, 12);
+  }, [siteSearch, news, events, leadership, achievements, schoolPages]);
+
+  const calendarDays = useMemo(() => {
+    const firstDay = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), 1);
+    const startOffset = (firstDay.getDay() + 6) % 7;
+    const daysInMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + 1, 0).getDate();
+    return Array.from({ length: Math.ceil((startOffset + daysInMonth) / 7) * 7 }, (_, index) => {
+      const dayNumber = index - startOffset + 1;
+      if (dayNumber < 1 || dayNumber > daysInMonth) return null;
+      const date = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), dayNumber);
+      const dateKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(dayNumber).padStart(2, "0")}`;
+      return { date, dateKey, events: events.filter((event) => event.event_date?.slice(0, 10) === dateKey) };
+    });
+  }, [calendarMonth, events]);
+
+  const recentNotifications = useMemo(() => {
+    const cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
+    return [
+      ...news.filter((item) => new Date(item.created_at).getTime() >= cutoff)
+        .map((item) => ({ title: item.title, detail: "Yangi yangilik", date: item.created_at, href: "#news" })),
+      ...events.filter((item) => item.event_date && new Date(item.event_date).getTime() >= Date.now())
+        .map((item) => ({ title: item.title, detail: "Kelgusi tadbir", date: item.event_date!, href: "#events" })),
+    ].sort((x, y) => new Date(y.date).getTime() - new Date(x.date).getTime()).slice(0, 8);
+  }, [news, events]);
 
 
 
@@ -264,6 +322,51 @@ const [, setSchoolRooms] = useState<SchoolRoom[]>([]);  const [events, setEvents
     const remoteImage = schoolSettings?.school_image_url;
     setHeroImage(remoteImage || "/images.jpg");
   }, [schoolSettings?.school_image_url]);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = darkMode ? "dark" : "light";
+    try { localStorage.setItem("maktab-theme", darkMode ? "dark" : "light"); } catch { /* storage disabled */ }
+  }, [darkMode]);
+
+  useEffect(() => {
+    document.documentElement.style.setProperty("--accessibility-font-scale", `${fontScale / 100}`);
+  }, [fontScale]);
+
+  useEffect(() => {
+    if (!galleryAutoplay || galleryImages.length < 2) return;
+    const timer = window.setInterval(() => setGallerySlide((index) => (index + 1) % galleryImages.length), 3500);
+    return () => window.clearInterval(timer);
+  }, [galleryAutoplay, galleryImages.length]);
+
+  async function submitContactMessage(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (contactWebsite.trim()) return;
+    if (!contactName.trim() || !contactMessage.trim()) {
+      setContactFeedback("Ism va murojaat matnini kiriting.");
+      return;
+    }
+    setContactSending(true);
+    setContactFeedback("");
+    try {
+      const { error } = await supabase.from("school_contact_messages").insert({
+        name: contactName.trim().slice(0, 100),
+        email: contactEmail.trim().slice(0, 160) || null,
+        phone: contactPhone.trim().slice(0, 40) || null,
+        message: contactMessage.trim().slice(0, 3000),
+      });
+      if (error) throw error;
+      setContactName("");
+      setContactEmail("");
+      setContactPhone("");
+      setContactMessage("");
+      setContactFeedback("Murojaatingiz yuborildi. Rahmat!");
+    } catch (error) {
+      console.error("Murojaat yuborilmadi:", error);
+      setContactFeedback("Murojaat yuborilmadi. Birozdan so‘ng qayta urinib ko‘ring.");
+    } finally {
+      setContactSending(false);
+    }
+  }
 
   useEffect(() => {
     if (!initialDataReady) return;
@@ -574,6 +677,44 @@ const [, setSchoolRooms] = useState<SchoolRoom[]>([]);  const [events, setEvents
         </div>
       </header>
 
+      <section className="site-tools container" aria-label="Sayt vositalari">
+        <div className="site-search-wrap">
+          <label className="sr-only" htmlFor="site-search">Sayt bo‘ylab qidirish</label>
+          <input id="site-search" type="search" value={siteSearch} placeholder="Saytdan qidirish..." onChange={(e) => { setSiteSearch(e.target.value); setShowSearchResults(true); }} onFocus={() => setShowSearchResults(true)} onKeyDown={(e) => { if (e.key === "Escape") setShowSearchResults(false); }} />
+          <button type="button" onClick={() => setShowSearchResults((value) => !value)} aria-label="Qidiruv natijalarini ko‘rsatish">⌕</button>
+          {showSearchResults && siteSearch.trim() && (
+            <div className="site-search-results">
+              {searchResults.length ? searchResults.map((result, index) => (
+                <a key={`${result.href}-${index}`} href={result.href} onClick={() => { setShowSearchResults(false); setSiteSearch(""); }}>
+                  <strong>{result.title}</strong><small>{result.detail}</small>
+                </a>
+              )) : <p>Hech narsa topilmadi.</p>}
+            </div>
+          )}
+        </div>
+        <div className="site-tool-actions">
+          <div className="notification-wrap">
+            <button type="button" className="site-tool-button" onClick={() => setShowNotifications((value) => !value)} aria-expanded={showNotifications}>
+              🔔 <span>Bildirishnomalar</span>{recentNotifications.length > 0 && <b>{recentNotifications.length}</b>}
+            </button>
+            {showNotifications && <div className="notification-panel">
+              <strong>So‘nggi xabarlar</strong>
+              {recentNotifications.length ? recentNotifications.map((item, index) => (
+                <a key={`${item.href}-${index}`} href={item.href} onClick={() => setShowNotifications(false)}>
+                  <span>{item.title}</span><small>{item.detail}</small>
+                </a>
+              )) : <p>Hozircha yangi xabar yo‘q.</p>}
+            </div>}
+          </div>
+          <button type="button" className="site-tool-button" onClick={() => setDarkMode((value) => !value)} aria-pressed={darkMode}>{darkMode ? "☀️" : "🌙"} <span>{darkMode ? "Yorug‘" : "Tungi rejim"}</span></button>
+          <div className="font-size-tools" aria-label="Matn o‘lchami">
+            <button type="button" onClick={() => setFontScale((value) => Math.max(90, value - 5))} aria-label="Matnni kichraytirish">A−</button>
+            <span>{fontScale}%</span>
+            <button type="button" onClick={() => setFontScale((value) => Math.min(120, value + 5))} aria-label="Matnni kattalashtirish">A+</button>
+          </div>
+        </div>
+      </section>
+
       <main id="main-content">
         <section id="home" className="hero">
           <div className="container hero-grid">
@@ -626,6 +767,18 @@ const [, setSchoolRooms] = useState<SchoolRoom[]>([]);  const [events, setEvents
             <div className="stat">
               <strong>{schoolSettings?.experience_years ?? "—"}</strong>
               <span>Tajriba yili</span>
+            </div>
+            <div className="stat">
+              <strong>{news.length}</strong>
+              <span>Yangilik</span>
+            </div>
+            <div className="stat">
+              <strong>{events.length}</strong>
+              <span>Tadbir</span>
+            </div>
+            <div className="stat">
+              <strong>{achievements.length}</strong>
+              <span>Yutuq</span>
             </div>
           </div>
         </section>
@@ -868,6 +1021,29 @@ const [, setSchoolRooms] = useState<SchoolRoom[]>([]);  const [events, setEvents
           </div>
         </section>
 
+        <section className="section school-calendar-section scroll-reveal" aria-label="Tadbirlar kalendari">
+          <div className="container">
+            <div className="section-heading">
+              <div><p className="section-label">KALENDAR</p><h2>Maktab tadbirlari taqvimi</h2></div>
+              <div className="calendar-controls">
+                <button type="button" onClick={() => setCalendarMonth((date) => new Date(date.getFullYear(), date.getMonth() - 1, 1))} aria-label="Oldingi oy">←</button>
+                <strong>{calendarMonth.toLocaleDateString("uz-UZ", { month: "long", year: "numeric" })}</strong>
+                <button type="button" onClick={() => setCalendarMonth((date) => new Date(date.getFullYear(), date.getMonth() + 1, 1))} aria-label="Keyingi oy">→</button>
+              </div>
+            </div>
+            <div className="school-calendar-grid">
+              {["Du", "Se", "Ch", "Pa", "Ju", "Sh", "Ya"].map((day) => <strong key={day}>{day}</strong>)}
+              {calendarDays.map((item, index) => item ? (
+                <div key={item.dateKey} className={item.events.length ? "calendar-day has-event" : "calendar-day"}>
+                  <span>{item.date.getDate()}</span>
+                  {item.events.slice(0, 2).map((event) => <small key={event.id} title={event.title}>{event.title}</small>)}
+                  {item.events.length > 2 && <small>+{item.events.length - 2} ta</small>}
+                </div>
+              ) : <div key={`empty-${index}`} className="calendar-day empty" />)}
+            </div>
+          </div>
+        </section>
+
         <section id="gallery" className="section gallery-section scroll-reveal">
           <div className="container">
             <div className="section-heading">
@@ -877,6 +1053,18 @@ const [, setSchoolRooms] = useState<SchoolRoom[]>([]);  const [events, setEvents
                 <p className="gallery-description">Maktabimiz hayoti, tadbirlari va o‘quvchilarimiz faoliyatidan suratlar.</p>
               </div>
             </div>
+            {galleryImages.length > 0 && (
+              <div className="gallery-slideshow">
+                <img src={galleryImages[gallerySlide % galleryImages.length].image_url} alt={galleryImages[gallerySlide % galleryImages.length].title || "7-Maktab galereyasi"} />
+                <div className="gallery-slideshow-caption">
+                  <strong>{galleryImages[gallerySlide % galleryImages.length].title || "7-MAKTAB"}</strong>
+                  <span>{gallerySlide + 1} / {galleryImages.length}</span>
+                </div>
+                <button type="button" className="gallery-slide-prev" onClick={() => setGallerySlide((index) => (index - 1 + galleryImages.length) % galleryImages.length)} aria-label="Oldingi surat">←</button>
+                <button type="button" className="gallery-slide-next" onClick={() => setGallerySlide((index) => (index + 1) % galleryImages.length)} aria-label="Keyingi surat">→</button>
+                <button type="button" className="gallery-autoplay" onClick={() => setGalleryAutoplay((value) => !value)}>{galleryAutoplay ? "⏸ Slayd-shouni to‘xtatish" : "▶ Slayd-shouni boshlash"}</button>
+              </div>
+            )}
             <div className="gallery-grid">
               {galleryImages.map((image, index) => (
                 <button type="button" key={`${image.id}-${index}`} className={`gallery-item ${index === 0 ? "large" : ""}`} onClick={() => setSelectedImage(index)} aria-label={`${image.title || "7-Maktab"} rasmini kattalashtirish`}>
@@ -1015,6 +1203,17 @@ const [, setSchoolRooms] = useState<SchoolRoom[]>([]);  const [events, setEvents
                 </div>
               </div>
             </div>
+            <form className="public-contact-form" onSubmit={submitContactMessage}>
+              <h3>✉️ Maktabga murojaat yuborish</h3>
+              <p>Ma’lumotlaringiz faqat murojaatga javob berish uchun ishlatiladi.</p>
+              <label>Ismingiz<input required maxLength={100} value={contactName} onChange={(e) => setContactName(e.target.value)} /></label>
+              <label>Email (ixtiyoriy)<input type="email" maxLength={160} value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} /></label>
+              <label>Telefon (ixtiyoriy)<input type="tel" maxLength={40} value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} /></label>
+              <label>Murojaat matni<textarea required maxLength={3000} rows={5} value={contactMessage} onChange={(e) => setContactMessage(e.target.value)} /></label>
+              <label className="contact-honeypot" aria-hidden="true">Sayt<input tabIndex={-1} autoComplete="off" value={contactWebsite} onChange={(e) => setContactWebsite(e.target.value)} /></label>
+              <button type="submit" disabled={contactSending}>{contactSending ? "Yuborilmoqda..." : "Murojaatni yuborish"}</button>
+              {contactFeedback && <p role="status" className="contact-feedback">{contactFeedback}</p>}
+            </form>
           </div>
         </section>
       </main>
