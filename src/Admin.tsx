@@ -375,7 +375,7 @@ async function loadContactMessages() {
 }
 async function loadSecurityEventsCount() {
   const { count, error } = await supabase
-    .from("school_security_events")
+    .from("school_security_audit")
     .select("id", { count: "exact", head: true });
   if (!error) setSecurityEventsCount(count ?? 0);
 }
