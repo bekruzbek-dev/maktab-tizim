@@ -3201,3 +3201,16 @@ footer {
     transform: none;
   }
 }
+
+/* Rahbariyat: suratni to'liq ko'rsatish va yon bo'sh joylarni yo'qotish */
+.leadership-card > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: initial;
+  transform: none;
+}
+
+.leadership-card:hover > img {
+  transform: none;
+}
