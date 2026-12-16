@@ -421,7 +421,7 @@ const [, setSchoolRooms] = useState<SchoolRoom[]>([]);  const [events, setEvents
               <img
                 src={currentPage.image_url}
                 alt={currentPage.title}
-                loading="lazy"
+                loading="eager"
                 decoding="async"
                 style={{
                   width: "100%",
@@ -668,7 +668,7 @@ const [, setSchoolRooms] = useState<SchoolRoom[]>([]);  const [events, setEvents
               {leadership.map((person) => (
                 <div className="leadership-card" key={person.id}>
                   {person.image_url ? (
-                    <img src={person.image_url} alt={`${person.full_name} — ${person.position}`} loading="lazy" decoding="async" width="600" height="700" />
+                    <img src={person.image_url} alt={`${person.full_name} — ${person.position}`} loading="eager" decoding="async" width="600" height="700" />
                   ) : (
                     <div className="leadership-placeholder">👤</div>
                   )}
@@ -704,7 +704,7 @@ const [, setSchoolRooms] = useState<SchoolRoom[]>([]);  const [events, setEvents
                   <article className="news-card" key={item.id}>
                     <button type="button" className="news-card-button" onClick={() => setSelectedNews(item)} aria-label={`${item.title} yangiligini batafsil ko‘rish`}>
                       {item.image_url ? (
-                        <img src={item.image_url} alt={item.title} className="news-image" loading="lazy" decoding="async" width="800" height="500" />
+                        <img src={item.image_url} alt={item.title} className="news-image" loading="eager" decoding="async" width="800" height="500" />
                       ) : (
                         <div className="news-image-placeholder" aria-hidden="true">7-MAKTAB</div>
                       )}
@@ -761,7 +761,7 @@ const [, setSchoolRooms] = useState<SchoolRoom[]>([]);  const [events, setEvents
                   {(showAllEvents ? events : events.slice(0, 6)).map((event) => (
                     <article className="event-card" key={event.id}>
                       {event.image_url ? (
-                        <img src={event.image_url} alt={event.title} className="event-image" loading="lazy" decoding="async" width="800" height="500" />
+                        <img src={event.image_url} alt={event.title} className="event-image" loading="eager" decoding="async" width="800" height="500" />
                       ) : (
                         <div className="event-image-placeholder">📅</div>
                       )}
@@ -802,7 +802,7 @@ const [, setSchoolRooms] = useState<SchoolRoom[]>([]);  const [events, setEvents
             <div className="gallery-grid">
               {galleryImages.map((image, index) => (
                 <button type="button" key={`${image.id}-${index}`} className={`gallery-item ${index === 0 ? "large" : ""}`} onClick={() => setSelectedImage(index)} aria-label={`${image.title || "7-Maktab"} rasmini kattalashtirish`}>
-                  <img src={image.image_url} alt={image.title || "7-Maktab"} loading="lazy" decoding="async" width="800" height="600" />
+                  <img src={image.image_url} alt={image.title || "7-Maktab"} loading="eager" decoding="async" width="800" height="600" />
                   <div className="gallery-overlay">
                     <strong>{image.title || "7-Maktab"}</strong>
                     <small>{image.description || "Maktab hayoti"}</small>
@@ -845,7 +845,7 @@ const [, setSchoolRooms] = useState<SchoolRoom[]>([]);  const [events, setEvents
                   <article className="achievement-public-card" key={achievement.id}>
                     {achievement.image_url ? (
                       <div className="achievement-public-image-wrap">
-                        <img src={achievement.image_url} alt={achievement.title} className="achievement-public-image" loading="lazy" decoding="async" width="800" height="500" />
+                        <img src={achievement.image_url} alt={achievement.title} className="achievement-public-image" loading="eager" decoding="async" width="800" height="500" />
                       </div>
                     ) : (
                       <div className="achievement-public-placeholder">🏆</div>
