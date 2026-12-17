@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#0f766e"/>
+  <path d="M112 142h288v58H170v62h202v58H170v92h-58z" fill="#fff"/>
+  <path d="M170 200h202v62H170z" fill="#99f6e4"/>
+  <text x="256" y="430" text-anchor="middle" font-family="Arial,sans-serif" font-size="54" font-weight="700" fill="#fff">MAKTAB</text>
+</svg>

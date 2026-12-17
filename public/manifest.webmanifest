@@ -1,0 +1,22 @@
+{
+  "id": "/",
+  "name": "7-MAKTAB — Rasmiy ilova",
+  "short_name": "7-MAKTAB",
+  "description": "7-sonli umumiy o‘rta ta’lim maktabining rasmiy ilovasi.",
+  "lang": "uz",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#0f766e",
+  "categories": ["education"],
+  "icons": [
+    {
+      "src": "/pwa-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
