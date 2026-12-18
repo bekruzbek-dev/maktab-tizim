@@ -31,6 +31,25 @@ const TABLES: Record<string, TableConfig> = {
   contact_messages: { title: "Murojaatlar", fields: [], list: ["id","created_at"], readOnly: true }
 };
 
+const FIELD_LABELS: Record<string,string> = {
+  title:"Sarlavha", content:"Matn", image_url:"Rasm havolasi", description:"Tavsif",
+  event_date:"Tadbir sanasi", full_name:"To‘liq ism-familiya", position:"Lavozim",
+  phone:"Telefon raqami", category:"Yo‘nalish", achievement_date:"Yutuq sanasi",
+  name:"Xona nomi", sort_order:"Tartib raqami", slug:"Sahifa manzili",
+  icon:"Belgi", show_in_menu:"Menyuda ko‘rsatilsinmi?", is_active:"Faolmi?",
+  school_name:"Maktab nomi", slogan:"Shior", about_text:"Maktab haqida",
+  students_count:"O‘quvchilar soni", teachers_count:"O‘qituvchilar soni",
+  classes_count:"Sinflar soni", experience_years:"Faoliyat yillari",
+  address:"Manzil", legal_address:"Rasmiy manzil", location_type:"Joylashuv turi",
+  building_year:"Bino qurilgan yil", building_condition:"Bino holati",
+  renovation_year:"Ta’mirlangan yil", renovation_type:"Ta’mirlash turi",
+  capacity:"Sig‘imi", education_language:"Ta’lim tili", shifts_count:"Smenalar soni",
+  teachers_highest_category_count:"Oliy toifali o‘qituvchilar soni",
+  special_classrooms:"Maxsus xonalar", assembly_hall_condition:"Faollar zali holati",
+  sports_hall_condition:"Sport zali holati", library_condition:"Kutubxona holati",
+  cafeteria_condition:"Oshxona holati", email:"Elektron pochta", working_hours:"Ish vaqti"
+};
+const fieldLabel = (name:string) => FIELD_LABELS[name] ?? name.replaceAll("_"," ");
 const env = (key: string) => Deno.env.get(key) ?? "";
 const supabaseUrl = env("SUPABASE_URL").replace(/\/$/, "");
 const serviceKey = env("SUPABASE_SERVICE_ROLE_KEY");
@@ -87,49 +106,49 @@ function recordLabel(row:Record<string,unknown>) {
   return String(row.title ?? row.full_name ?? row.name ?? row.school_name ?? row.id ?? "Yozuv").slice(0,48);
 }
 async function showTable(chatId:string,table:string) {
-  const c=TABLES[table]; if(!c) return send(chatId,"Bo‘lim topilmadi.");
+  const c=TABLES[table]; if(!c) return send(chatId,"Kechirasiz, bu bo‘limni topa olmadim. Asosiy menyuga qaytib, qayta urinib ko‘ring.");
   const rows=await db(`${table}?select=*&order=id.desc&limit=8`);
   const lines=rows.map((r:Record<string,unknown>) => c.list.map(k=>`${k}: ${esc(r[k])}`).join("\n"));
   const buttons:unknown[][]=[];
   if(!c.readOnly && !c.singleton) buttons.push([{text:"➕ Yangi qo‘shish",callback_data:`add:${table}`}]);
   for(const r of rows) buttons.push([{text:`✏️ ${recordLabel(r)}`,callback_data:`record:${table}:${r.id}`}]);
   buttons.push([{text:"⬅️ Asosiy menyu",callback_data:"home"}]);
-  await send(chatId,`<b>${c.title}</b>\n\n${lines.join("\n\n") || "Hozircha ma’lumot yo‘q."}`,buttons);
+  await send(chatId,`🌿 <b>${c.title}</b>\n\n${lines.join("\n\n") || "Bu bo‘limda hozircha ma’lumot mavjud emas."}\n\nKerakli yozuvni tanlang yoki yangi ma’lumot qo‘shing.`,buttons);
 }
 async function beginAdd(chatId:string,table:string) {
   const c=TABLES[table];
-  if(!c || c.readOnly || c.singleton) return send(chatId,"Bu bo‘limga yangi yozuv qo‘shib bo‘lmaydi.");
+  if(!c || c.readOnly || c.singleton) return send(chatId,"Kechirasiz, bu bo‘limda yangi yozuv qo‘shish imkoniyati mavjud emas.");
   await setSession(chatId,{mode:"add",table,index:0,values:{}});
-  await send(chatId,`➕ <b>${c.title}</b>\n${c.fields[0].name} qiymatini yuboring.\nIxtiyoriy maydonni bo‘sh qoldirish uchun /skip. Bekor qilish: /cancel`);
+  await send(chatId,`➕ <b>${c.title}</b> bo‘limiga yangi ma’lumot qo‘shamiz.\n\nIltimos, ${fieldLabel(c.fields[0].name).toLowerCase()}ni kiriting.\n\nMaydonni o‘tkazib yuborish: /skip\nJarayonni bekor qilish: /cancel`);
 }
 async function beginEdit(chatId:string,table:string,id:string) {
   const c=TABLES[table]; if(!c || c.readOnly) return;
   const rows=await db(`${table}?id=eq.${encodeURIComponent(id)}&select=*`);
-  const row=rows[0]; if(!row) return send(chatId,"Yozuv topilmadi.");
+  const row=rows[0]; if(!row) return send(chatId,"Kechirasiz, tanlangan ma’lumot topilmadi. Iltimos, ro‘yxatdan qayta tanlang.");
   await setSession(chatId,{mode:"edit",table,id,index:0,values:{},original:row});
   const f=c.fields[0].name;
-  await send(chatId,`✏️ <b>${c.title}</b>\nMaydon: <b>${f}</b>\nHozirgi qiymat: ${esc(row[f])}\nYangi qiymatni yuboring. O‘zgartirmaslik: /skip. Bekor qilish: /cancel`);
+  await send(chatId,`✏️ <b>${c.title}</b> ma’lumotini tahrirlaymiz.\n\n<b>${fieldLabel(f)}:</b> ${esc(row[f])}\n\nIltimos, yangi qiymatni kiriting. O‘zgarishsiz qoldirish uchun /skip yuboring.\nBekor qilish: /cancel`);
 }
 function parseValue(field:Field,value:string):unknown {
   if(value==="/skip") return undefined;
   if(field.type==="number") {
     if(value.trim()==="") return null;
-    const n=Number(value); if(!Number.isFinite(n)) throw new Error(`“${field.name}” son bo‘lishi kerak.`);
+    const n=Number(value); if(!Number.isFinite(n)) throw new Error(`“${fieldLabel(field.name)}” maydoniga raqam kiriting.`);
     return n;
   }
   if(field.type==="boolean") {
     const v=value.trim().toLowerCase();
     if(["ha","true","1","yes"].includes(v)) return true;
     if(["yo‘q","yo'q","y oq","false","0","no"].includes(v)) return false;
-    throw new Error(`“${field.name}” uchun ha yoki yo‘q deb yozing.`);
+    throw new Error(`“${fieldLabel(field.name)}” maydoni uchun “ha” yoki “yo‘q” deb javob bering.`);
   }
   return value.trim()==="" ? null : value;
 }
 async function handleText(chatId:string,text:string) {
-  if(text==="/cancel"){await setSession(chatId,{});return send(chatId,"Amal bekor qilindi.",menu());}
+  if(text==="/cancel"){await setSession(chatId,{});return send(chatId,"Mayli, bu amal bekor qilindi. Hech qanday o‘zgarish kiritilmadi. 😊",menu());}
   const s=await getSession(chatId);
-  if(!s.mode) return send(chatId,"Menyudan bo‘lim tanlang: /start");
-  const c=TABLES[String(s.table)]; if(!c){await setSession(chatId,{});return send(chatId,"Sessiya tugadi. /start");}
+  if(!s.mode) return send(chatId,"Sizga yordam berishga tayyorman. Iltimos, /start buyrug‘ini yuborib, kerakli bo‘limni tanlang.");
+  const c=TABLES[String(s.table)]; if(!c){await setSession(chatId,{});return send(chatId,"Kechirasiz, ushbu amal yakunlangan. Davom etish uchun /start buyrug‘ini yuboring.");}
   const fields=c.fields, index=Number(s.index??0), field=fields[index];
   if(!field) {await setSession(chatId,{});return send(chatId,"Amal yakunlandi. /start");}
   const values=(s.values??{}) as Record<string,unknown>;
@@ -140,7 +159,7 @@ async function handleText(chatId:string,text:string) {
     if(next<fields.length){
       await setSession(chatId,{...s,index:next,values});
       const nf=fields[next], old=s.mode==="edit"?(s.original as Record<string,unknown>)?.[nf.name]:undefined;
-      return send(chatId,`Maydon: <b>${nf.name}</b>${s.mode==="edit"?`\nHozirgi qiymat: ${esc(old)}`:""}\nQiymatni yuboring.${s.mode==="edit"?" O‘zgartirmaslik: /skip":""}\nBekor qilish: /cancel`);
+      return send(chatId,`Iltimos, <b>${fieldLabel(nf.name).toLowerCase()}</b>ni kiriting.${s.mode==="edit"?`\nHozirgi qiymat: ${esc(old)}\nO‘zgarishsiz qoldirish uchun /skip yuboring.`:""}\n\nJarayonni bekor qilish: /cancel`);
     }
     if(s.mode==="edit") {
       const patch=Object.fromEntries(Object.entries(values));
@@ -149,9 +168,9 @@ async function handleText(chatId:string,text:string) {
       await db(String(s.table),{method:"POST",body:JSON.stringify(values)});
     }
     await setSession(chatId,{});
-    return send(chatId,"✅ Ma’lumot saqlandi!",[[{text:"⬅️ Bo‘limga qaytish",callback_data:`table:${s.table}`}],[{text:"🏠 Asosiy menyu",callback_data:"home"}]]);
+    return send(chatId,"✅ Ajoyib! Ma’lumot muvaffaqiyatli saqlandi. Yordamingiz uchun rahmat!",[[{text:"⬅️ Bo‘limga qaytish",callback_data:`table:${s.table}`}],[{text:"🏠 Asosiy menyu",callback_data:"home"}]]);
   } catch(e) {
-    return send(chatId,`⚠️ ${esc(e instanceof Error?e.message:"Qiymat xatosi")}\nQayta yuboring yoki /cancel yozing.`);
+    return send(chatId,`⚠️ ${esc(e instanceof Error?e.message:"Kiritilgan ma’lumotni tekshirib ko‘ring.")}\nIltimos, qayta urinib ko‘ring. Jarayonni to‘xtatish uchun /cancel yuboring.`);
   }
 }
 Deno.serve(async(request:Request)=>{
@@ -162,31 +181,31 @@ Deno.serve(async(request:Request)=>{
     const update=await request.json();
     const chatId=String(update.message?.chat?.id??update.callback_query?.message?.chat?.id??"");
     if(!chatId||chatId!==adminChatId){
-      if(chatId && update.message?.chat?.type==="private") await send(chatId,"⛔ Bu bot faqat administrator uchun.");
+      if(chatId && update.message?.chat?.type==="private") await send(chatId,"Assalomu alaykum! Ushbu boshqaruv boti faqat ruxsat berilgan administrator uchun mo‘ljallangan.");
       return new Response("ok");
     }
     if(update.message?.text){
       const t=String(update.message.text).trim();
-      if(t==="/start"){await setSession(chatId,{});await send(chatId,"🏫 <b>7-MAKTAB ADMIN</b>\nBoshqaruv bo‘limini tanlang:",menu());}
+      if(t==="/start"){await setSession(chatId,{});await send(chatId,"Assalomu alaykum! 👋\n🏫 <b>7-MAKTAB boshqaruv tizimiga xush kelibsiz.</b>\n\nSizga qanday yordam bera olaman? Kerakli bo‘limni tanlang:",menu());}
       else await handleText(chatId,t);
     }
     if(update.callback_query){
       const data=String(update.callback_query.data??"");
       await telegram("answerCallbackQuery",{callback_query_id:update.callback_query.id});
-      if(data==="home"){await setSession(chatId,{});await send(chatId,"🏫 <b>7-MAKTAB ADMIN</b>\nBo‘limni tanlang:",menu());}
+      if(data==="home"){await setSession(chatId,{});await send(chatId,"Yana xush kelibsiz! 😊\nQaysi bo‘lim bilan ishlashni xohlaysiz?",menu());}
       else if(data.startsWith("table:")) await showTable(chatId,data.slice(6));
       else if(data.startsWith("add:")) await beginAdd(chatId,data.slice(4));
       else if(data.startsWith("record:")){
         const [,table,id]=data.split(":");
-        const c=TABLES[table]; if(c&&!c.readOnly) await send(chatId,"Yozuvni boshqarish:",[[{text:"✏️ Tahrirlash",callback_data:`edit:${table}:${id}`},{text:"🗑 O‘chirish",callback_data:`delete:${table}:${id}`}],[{text:"⬅️ Orqaga",callback_data:`table:${table}`}]]);
+        const c=TABLES[table]; if(c&&!c.readOnly) await send(chatId,"Marhamat, ushbu ma’lumot bo‘yicha kerakli amalni tanlang:",[[{text:"✏️ Tahrirlash",callback_data:`edit:${table}:${id}`},{text:"🗑 O‘chirish",callback_data:`delete:${table}:${id}`}],[{text:"⬅️ Orqaga",callback_data:`table:${table}`}]]);
       } else if(data.startsWith("edit:")){
         const [,table,id]=data.split(":"); await beginEdit(chatId,table,id);
       } else if(data.startsWith("delete:")){
         const [,table,id]=data.split(":");
-        if(TABLES[table]&&!TABLES[table].readOnly) await send(chatId,"O‘chirishni tasdiqlaysizmi?",[[{text:"Ha, o‘chirish",callback_data:`confirm-delete:${table}:${id}`},{text:"Bekor qilish",callback_data:`table:${table}`}]]);
+        if(TABLES[table]&&!TABLES[table].readOnly) await send(chatId,"Ushbu ma’lumotni o‘chirishni xohlaysizmi? Amalni tasdiqlashdan oldin yaxshilab tekshirib oling.",[[{text:"Ha, o‘chirish",callback_data:`confirm-delete:${table}:${id}`},{text:"Bekor qilish",callback_data:`table:${table}`}]]);
       } else if(data.startsWith("confirm-delete:")){
         const [,table,id]=data.split(":");
-        if(TABLES[table]&&!TABLES[table].readOnly){await db(`${table}?id=eq.${encodeURIComponent(id)}`,{method:"DELETE"});await send(chatId,"🗑 Yozuv o‘chirildi.",[[{text:"⬅️ Bo‘limga qaytish",callback_data:`table:${table}`}] ]);}
+        if(TABLES[table]&&!TABLES[table].readOnly){await db(`${table}?id=eq.${encodeURIComponent(id)}`,{method:"DELETE"});await send(chatId,"🗑 Ma’lumot muvaffaqiyatli o‘chirildi. E’tiboringiz uchun rahmat!",[[{text:"⬅️ Bo‘limga qaytish",callback_data:`table:${table}`}] ]);}
       }
     }
     return new Response("ok");
