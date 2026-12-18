@@ -117,13 +117,13 @@ async function showTable(chatId:string,table:string) {
     const heading=String(r.title ?? r.full_name ?? r.name ?? r.school_name ?? "Ma’lumot");
     const date=r.event_date ?? r.achievement_date ?? r.created_at;
     const extra=r.position ?? r.category ?? r.slug;
-    return `<b>${i+1}. ${esc(heading)}</b>${extra? `\\n   ${esc(extra)}`:""}${date? `\\n   📅 ${esc(formatDate(date))}`:""}`;
+    return `<b>🔹 ${i+1}. ${esc(heading)}</b>${extra? `\n   🏷 ${esc(extra)}`:""}${date? `\n   🗓 ${esc(formatDate(date))}`:""}`;
   });
   const buttons:unknown[][]=[];
   if(!c.readOnly && !c.singleton) buttons.push([{text:"➕ Yangi qo‘shish",callback_data:`add:${table}`}]);
   for(const r of rows) buttons.push([{text:`✏️ ${recordLabel(r)}`,callback_data:`record:${table}:${r.id}`}]);
   buttons.push([{text:"⬅️ Asosiy menyu",callback_data:"home"}]);
-  await send(chatId,`🌿 <b>${c.title}</b>\n\n${lines.join("\n\n") || "Bu bo‘limda hozircha ma’lumot mavjud emas."}\n\nKerakli yozuvni tanlang yoki yangi ma’lumot qo‘shing.`,buttons);
+  await send(chatId,`✨ <b>7-MAKTAB • ${c.title}</b>\n━━━━━━━━━━━━━━\n\n${lines.join("\n\n") || "📭 Bu bo‘limda hozircha ma’lumot yo‘q."}\n\n━━━━━━━━━━━━━━\n👇 <i>Davom etish uchun quyidagi tugmalardan birini tanlang.</i>`,buttons);
 }
 async function beginAdd(chatId:string,table:string) {
   const c=TABLES[table];
@@ -160,7 +160,7 @@ async function handleText(chatId:string,text:string) {
   if(!s.mode) return send(chatId,"Sizga yordam berishga tayyorman. Iltimos, /start buyrug‘ini yuborib, kerakli bo‘limni tanlang.");
   const c=TABLES[String(s.table)]; if(!c){await setSession(chatId,{});return send(chatId,"Kechirasiz, ushbu amal yakunlangan. Davom etish uchun /start buyrug‘ini yuboring.");}
   const fields=c.fields, index=Number(s.index??0), field=fields[index];
-  if(!field) {await setSession(chatId,{});return send(chatId,"Amal yakunlandi. /start");}
+  if(!field) {await setSession(chatId,{});return send(chatId,"🌷 Barcha bosqichlar yakunlandi. Asosiy menyuga qaytish uchun /start yuboring.");}
   const values=(s.values??{}) as Record<string,unknown>;
   try {
     const parsed=parseValue(field,text);
@@ -196,7 +196,7 @@ Deno.serve(async(request:Request)=>{
     }
     if(update.message?.text){
       const t=String(update.message.text).trim();
-      if(t==="/start"){await setSession(chatId,{});await send(chatId,"Assalomu alaykum! 👋\n🏫 <b>7-MAKTAB boshqaruv tizimiga xush kelibsiz.</b>\n\nSizga qanday yordam bera olaman? Kerakli bo‘limni tanlang:",menu());}
+      if(t==="/start"){await setSession(chatId,{});await send(chatId,"🌟 Assalomu alaykum!\n🏫 <b>7-MAKTAB boshqaruv markaziga xush kelibsiz!</b>\n━━━━━━━━━━━━━━\nSizga yordam berishga tayyorman. Marhamat, kerakli bo‘limni tanlang. 😊",menu());}
       else await handleText(chatId,t);
     }
     if(update.callback_query){
