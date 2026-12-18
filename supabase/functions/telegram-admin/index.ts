@@ -108,7 +108,17 @@ function recordLabel(row:Record<string,unknown>) {
 async function showTable(chatId:string,table:string) {
   const c=TABLES[table]; if(!c) return send(chatId,"Kechirasiz, bu bo‘limni topa olmadim. Asosiy menyuga qaytib, qayta urinib ko‘ring.");
   const rows=await db(`${table}?select=*&order=id.desc&limit=8`);
-  const lines=rows.map((r:Record<string,unknown>) => c.list.map(k=>`${k}: ${esc(r[k])}`).join("\n"));
+  const formatDate = (value:unknown) => {
+    if(!value) return "";
+    const d=new Date(String(value));
+    return Number.isNaN(d.getTime()) ? String(value) : new Intl.DateTimeFormat("uz-UZ",{day:"2-digit",month:"2-digit",year:"numeric"}).format(d);
+  };
+  const lines=rows.map((r:Record<string,unknown>,i:number) => {
+    const heading=String(r.title ?? r.full_name ?? r.name ?? r.school_name ?? "Ma’lumot");
+    const date=r.event_date ?? r.achievement_date ?? r.created_at;
+    const extra=r.position ?? r.category ?? r.slug;
+    return `<b>${i+1}. ${esc(heading)}</b>${extra? `\\n   ${esc(extra)}`:""}${date? `\\n   📅 ${esc(formatDate(date))}`:""}`;
+  });
   const buttons:unknown[][]=[];
   if(!c.readOnly && !c.singleton) buttons.push([{text:"➕ Yangi qo‘shish",callback_data:`add:${table}`}]);
   for(const r of rows) buttons.push([{text:`✏️ ${recordLabel(r)}`,callback_data:`record:${table}:${r.id}`}]);
