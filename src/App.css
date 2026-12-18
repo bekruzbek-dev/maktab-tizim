@@ -3253,142 +3253,94 @@ footer {
 }
 
 /* ==========================================================
-   7-MAKTAB — brend ranglari (aniq qo'llanish)
-   Bo'r oq 60% | Siyoh ko'k 30% | Fuksiya faqat amaliy tugmalarda
+   7-MAKTAB — yangi brend ranglari
+   Bo'r oq 60% | Siyoh ko'k 30% | Fuksiya 10% (tugmalar)
    ========================================================== */
 :root {
   --school-bg: #F8F6F1;
   --school-ink: #1C2E6B;
   --school-pink: #E3348B;
-  --school-pink-hover: #C92576;
 }
 
 html, body, #root, .site {
-  background: var(--school-bg) !important;
+  background-color: var(--school-bg);
   color: var(--school-ink);
 }
 
 body { color: var(--school-ink); }
 
-/* Navigatsiya */
 .navbar {
-  background: rgba(248, 246, 241, .97);
-  border-bottom: 1px solid rgba(28, 46, 107, .16);
+  background: rgba(248, 246, 241, .96);
+  border-bottom-color: rgba(28, 46, 107, .14);
 }
+
 .logo, h1, h2, h3, h4, h5, h6,
-nav a, .hero h1, .section-title, .about-grid h2 {
+.hero h1, .section-title, .card h3, .card h4,
+.about-grid h2, .hero-mini-stats strong {
   color: var(--school-ink);
 }
-.logo span {
-  background: var(--school-ink);
-  color: #fff;
+
+nav a, .hero-description, .hero-mini-stats span,
+p, .section-description {
+  color: var(--school-ink);
 }
 
-/* Asosiy fonlar */
-.hero {
-  background: linear-gradient(135deg, #F8F6F1, #F1EEE7);
-}
-.news-section, .why-section, .faq-section,
-.achievements, .gallery-section {
-  background: var(--school-bg);
-}
-
-/* Kartalar — siyoh ko'k */
-.news-card, .feature-box, .achievement-card,
-.event-card, .contact-card, .about-card,
-.info-card, .stat-card {
-  background: var(--school-ink);
-  border: 1px solid rgba(28, 46, 107, .22);
-  color: #fff;
-}
-.news-content {
-  background: var(--school-ink);
-  color: #fff;
-}
-.news-content h3, .news-content p,
-.news-meta, .news-content .news-read-more {
-  color: #fff;
-}
-.news-badge, .news-date {
-  background: rgba(248, 246, 241, .14);
-  color: #fff;
-}
-.feature-box h3, .achievement-card h3,
-.contact-card strong, .event-card h3 {
-  color: #fff;
-}
-.feature-box p, .achievement-card p,
-.contact-card p, .contact-card span {
-  color: rgba(255,255,255,.82);
-}
-
-/* Yangilik kartasining butun yuzasi button bo'lib qolmasin.
-   Bu qoida birinchi kartadagi katta pushti blokni ham tuzatadi. */
-.news-card-button {
-  display: block;
-  width: 100%;
-  height: 100%;
-  padding: 0;
-  margin: 0;
-  border: 0 !important;
-  border-radius: 0;
-  background: transparent !important;
-  color: inherit;
-  text-align: left;
-  font: inherit;
-  box-shadow: none !important;
-}
-.news-image, .news-image-placeholder {
-  width: 100%;
-  height: 220px;
-  display: block;
-}
-.news-image-placeholder {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(135deg, #1C2E6B, #263B80);
-  color: #fff;
-}
-
-/* Fuksiya faqat haqiqiy amaliy tugmalarda */
-.primary-btn, .show-all-button, .back-to-top,
-button:not(.news-card-button):not(.news-modal-close):not(.language-switcher button):not(.gallery-item):not(.lightbox-prev):not(.lightbox-next):not(.lightbox-close),
+.logo span, .menu-button,
+.primary-btn, .secondary-btn,
+button:not(.language-switcher button),
 input[type="submit"], input[type="button"] {
-  background: var(--school-pink);
+  background-color: var(--school-pink);
   border-color: var(--school-pink);
   color: #fff;
 }
-.primary-btn:hover, .show-all-button:hover, .back-to-top:hover,
-button:not(.news-card-button):not(.news-modal-close):not(.language-switcher button):not(.gallery-item):not(.lightbox-prev):not(.lightbox-next):not(.lightbox-close):hover,
+
+.primary-btn:hover, .secondary-btn:hover,
+button:not(.language-switcher button):hover,
 input[type="submit"]:hover, input[type="button"]:hover {
-  background: var(--school-pink-hover);
-  border-color: var(--school-pink-hover);
+  background-color: #c92576;
+  border-color: #c92576;
   color: #fff;
 }
 
-/* Til tanlash va modal boshqaruvlari */
+.admin-link {
+  background: var(--school-pink);
+  color: #fff !important;
+}
+
 .language-switcher {
   background: var(--school-bg);
   border-color: rgba(28, 46, 107, .2);
 }
-.language-switcher button {
-  background: transparent;
-  border-color: transparent;
-  color: var(--school-ink);
-}
+
+.language-switcher button { color: var(--school-ink); }
 .language-switcher button.active {
   background: var(--school-ink);
   color: #fff;
 }
-.news-modal-close, .lightbox-close,
-.lightbox-prev, .lightbox-next {
-  background: var(--school-ink);
-  color: #fff;
+
+.hero {
+  background:
+    radial-gradient(circle at 85% 20%, rgba(227, 52, 139, .09), transparent 35%),
+    linear-gradient(135deg, #F8F6F1, #f1eee7);
 }
 
-/* Kartalar chetida fuksiya bo'lmasin */
-.news-card, .feature-box, .achievement-card,
-.event-card, .contact-card, .about-card {
-  border-color: rgba(28, 46, 107, .28);
+.hero h1 span, .about-grid h2 span,
+.eyebrow, .section-label {
+  color: var(--school-ink);
+}
+
+.hero-card {
+  background: linear-gradient(145deg, #1C2E6B, #263b80);
+}
+
+.card, .info-card, .stat-card, .news-card,
+.event-card, .achievement-card, .gallery-card,
+.contact-card, .about-card {
+  border-color: rgba(28, 46, 107, .14);
+}
+
+section { color: var(--school-ink); }
+
+@media (prefers-color-scheme: dark) {
+  html, body, #root, .site { background: var(--school-bg); color: var(--school-ink); }
 }
