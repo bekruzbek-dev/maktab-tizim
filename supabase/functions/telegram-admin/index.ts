@@ -154,6 +154,41 @@ function parseValue(field:Field,value:string):unknown {
   }
   return value.trim()==="" ? null : value;
 }
+async function uploadTelegramPhoto(chatId:string,photo:Record<string,unknown>) {
+  const session=await getSession(chatId);
+  const config=TABLES[String(session.table)];
+  const field=config?.fields[Number(session.index??0)];
+  if(!session.mode || field?.name!=="image_url") {
+    await send(chatId,"📷 Rasm yuborganingiz uchun rahmat! Hozir rasm kerak bo‘lgan bosqichda emasmiz. Iltimos, bot so‘ragan maydonni to‘ldiring yoki /cancel yuboring.");
+    return;
+  }
+  const sizes=Array.isArray(photo.photo)?photo.photo as Record<string,unknown>[]:[];
+  const largest=sizes[sizes.length-1];
+  if(!largest?.file_id) throw new Error("Telegram rasmini topa olmadim. Iltimos, rasmni qayta yuboring.");
+  const fileResponse=await fetch(`https://api.telegram.org/bot${botToken}/getFile?file_id=${encodeURIComponent(String(largest.file_id))}`);
+  const fileResult=await fileResponse.json();
+  if(!fileResponse.ok || !fileResult.ok || !fileResult.result?.file_path) throw new Error("Rasmni Telegram'dan yuklab olib bo‘lmadi.");
+  const filePath=String(fileResult.result.file_path);
+  const download=await fetch(`https://api.telegram.org/file/bot${botToken}/${filePath}`);
+  if(!download.ok) throw new Error("Rasm faylini yuklab olishda xatolik yuz berdi.");
+  const bytes=await download.arrayBuffer();
+  if(bytes.byteLength>8*1024*1024) throw new Error("Rasm hajmi 8 MB dan katta. Iltimos, kichikroq rasm yuboring.");
+  const extension=filePath.split(".").pop()?.toLowerCase()==="png"?"png":"jpg";
+  const fileName=`telegram/${Date.now()}-${crypto.randomUUID()}.${extension}`;
+  const upload=await fetch(`${supabaseUrl}/storage/v1/object/news-images/${fileName}`,{
+    method:"POST",
+    headers:{apikey:serviceKey,authorization:`Bearer ${serviceKey}`,"content-type":extension==="png"?"image/png":"image/jpeg","x-upsert":"true"},
+    body:bytes
+  });
+  if(!upload.ok) {
+    const reason=await upload.text();
+    console.error("Storage upload error:",reason);
+    throw new Error("Rasmni maktab fayllariga saqlab bo‘lmadi. Storage bucket sozlamalarini tekshirish kerak.");
+  }
+  const publicUrl=`${supabaseUrl}/storage/v1/object/public/news-images/${fileName}`;
+  await send(chatId,"📸 Rasm muvaffaqiyatli yuklandi! Endi uni ma’lumotga biriktiryapman. 😊");
+  await handleText(chatId,publicUrl);
+}
 async function handleText(chatId:string,text:string) {
   if(text==="/cancel"){await setSession(chatId,{});return send(chatId,"Mayli, bu amal bekor qilindi. Hech qanday o‘zgarish kiritilmadi. 😊",menu());}
   const s=await getSession(chatId);
@@ -193,6 +228,9 @@ Deno.serve(async(request:Request)=>{
     if(!chatId||chatId!==adminChatId){
       if(chatId && update.message?.chat?.type==="private") await send(chatId,"Assalomu alaykum! Ushbu boshqaruv boti faqat ruxsat berilgan administrator uchun mo‘ljallangan.");
       return new Response("ok");
+    }
+    if(update.message?.photo){
+      await uploadTelegramPhoto(chatId,update.message);
     }
     if(update.message?.text){
       const t=String(update.message.text).trim();
