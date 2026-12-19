@@ -805,6 +805,24 @@ nav a:hover {
   cursor: pointer;
 }
 
+.news-card > .news-card-button {
+  display: flex !important;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.news-card > .news-card-button > .news-image,
+.news-card > .news-card-button > .news-image-placeholder,
+.news-card > .news-card-button > .news-content {
+  width: 100% !important;
+  max-width: none !important;
+  box-sizing: border-box;
+}
+
 .news-card-button:focus-visible {
   outline: 3px solid #2563eb;
   outline-offset: -3px;
