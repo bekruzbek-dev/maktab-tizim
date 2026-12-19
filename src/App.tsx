@@ -783,8 +783,8 @@ const [, setSchoolRooms] = useState<SchoolRoom[]>([]);  const [events, setEvents
             ) : (
               <div className="news-grid">
                 {news.map((item) => (
-                  <article className="news-card" key={item.id}>
-                    <button type="button" className="news-card-button" onClick={() => setSelectedNews(item)} aria-label={`${item.title} yangiligini batafsil ko‘rish`}>
+                  <article className="news-card" key={item.id} onClick={() => setSelectedNews(item)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setSelectedNews(item); } }} role="button" tabIndex={0} aria-label={`${item.title} yangiligini batafsil ko‘rish`}>
+                    <div className="news-card-button">
                       {item.image_url ? (
                         <img src={item.image_url} alt={item.title} className="news-image" loading="eager" decoding="async" width="800" height="500" />
                       ) : (
@@ -799,7 +799,7 @@ const [, setSchoolRooms] = useState<SchoolRoom[]>([]);  const [events, setEvents
                         <p>{item.content}</p>
                         <span className="news-read-more">Batafsil ko‘rish →</span>
                       </div>
-                    </button>
+                    </div>
                   </article>
                 ))}
               </div>
