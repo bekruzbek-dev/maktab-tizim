@@ -790,6 +790,26 @@ nav a:hover {
   gap: 25px;
 }
 
+.news-card-button {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+.news-card-button:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: -3px;
+}
+
 .news-card {
   position: relative;
   overflow: hidden;
