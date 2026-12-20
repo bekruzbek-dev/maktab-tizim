@@ -1,0 +1,6 @@
+# 7-sonli umumiy o‘rta ta’lim maktabi
+
+> 7-MAKTAB rasmiy veb-sayti. Maktab yangiliklari, tadbirlar, rahbariyat, yutuqlar va aloqa ma’lumotlari.
+
+- Website: https://maktab-tizim.bekruz219.workers.dev/
+- Language: Uzbek
