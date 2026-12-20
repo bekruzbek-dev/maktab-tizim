@@ -130,8 +130,6 @@ function App() {
   const [loading, setLoading] = useState(true);
   const [initialDataReady, setInitialDataReady] = useState(false);
   const [initialLoaderVisible, setInitialLoaderVisible] = useState(true);
-  const [preloadedImageCount, setPreloadedImageCount] = useState(0);
-  const [preloadImageTotal, setPreloadImageTotal] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const [showTop, setShowTop] = useState(false);
   const [selectedImage, setSelectedImage] = useState<number | null>(null);
@@ -265,57 +263,10 @@ const [, setSchoolRooms] = useState<SchoolRoom[]>([]);  const [events, setEvents
     setHeroImage(remoteImage || "/images.jpg");
   }, [schoolSettings?.school_image_url]);
 
+  // Ma'lumotlar kelishi bilan sahifani ochamiz; pastdagi rasmlar lazy yuklanadi.
   useEffect(() => {
-    if (!initialDataReady) return;
-
-    const imageUrls = Array.from(new Set([
-      heroImage,
-      ...news.map((item) => item.image_url),
-      ...galleryImages.map((item) => item.image_url),
-      ...leadership.map((item) => item.image_url),
-      ...achievements.map((item) => item.image_url),
-      ...events.map((item) => item.image_url),
-      ...schoolPages.map((page) => page.image_url),
-    ].filter((url): url is string => Boolean(url))));
-
-    let finished = false;
-    let completed = 0;
-    setPreloadImageTotal(imageUrls.length);
-    setPreloadedImageCount(0);
-
-    const finish = () => {
-      if (finished) return;
-      finished = true;
-      setInitialLoaderVisible(false);
-    };
-
-    const timeout = window.setTimeout(finish, 15000);
-    if (imageUrls.length === 0) {
-      window.clearTimeout(timeout);
-      finish();
-      return;
-    }
-
-    const imageTasks = imageUrls.map((url) => new Promise<void>((resolve) => {
-      const image = new Image();
-      const settle = () => {
-        completed += 1;
-        setPreloadedImageCount(completed);
-        resolve();
-      };
-      image.onload = settle;
-      image.onerror = settle;
-      image.src = url;
-      if (image.complete) settle();
-    }));
-
-    void Promise.all(imageTasks).then(() => {
-      window.clearTimeout(timeout);
-      finish();
-    });
-
-    return () => window.clearTimeout(timeout);
-  }, [initialDataReady, heroImage, news, galleryImages, leadership, achievements, events, schoolPages]);
+    if (initialDataReady) setInitialLoaderVisible(false);
+  }, [initialDataReady]);
 
 
 
@@ -482,7 +433,7 @@ const [, setSchoolRooms] = useState<SchoolRoom[]>([]);  const [events, setEvents
               <img
                 src={currentPage.image_url}
                 alt={currentPage.title}
-                loading="eager"
+                loading="lazy"
                 decoding="async"
                 style={{
                   width: "100%",
@@ -518,10 +469,10 @@ const [, setSchoolRooms] = useState<SchoolRoom[]>([]);  const [events, setEvents
           <p className="site-loader-message">Maktab sayti yuklanmoqda...</p>
           <div className="site-loader-spinner" aria-hidden="true" />
           <div className="site-loader-progress">
-            <span style={{ width: preloadImageTotal ? `${Math.round((preloadedImageCount / preloadImageTotal) * 100)}%` : "8%" }} />
+            <span style={{ width: "100%" }} />
           </div>
           <small>{initialDataReady
-            ? `${preloadedImageCount} / ${preloadImageTotal} ta rasm yuklandi`
+            ? "Sahifa tayyor"
             : "Ma’lumotlar yuklanmoqda..."}</small>
         </div>
       )}
@@ -747,7 +698,7 @@ const [, setSchoolRooms] = useState<SchoolRoom[]>([]);  const [events, setEvents
                 <div className="leadership-card" key={person.id}>
                   {person.image_url ? (
                     <div className="leadership-image-frame">
-                      <img src={person.image_url} alt={`${person.full_name} — ${person.position}`} loading="eager" decoding="async" width="600" height="700" />
+                      <img src={person.image_url} alt={`${person.full_name} — ${person.position}`} loading="lazy" decoding="async" width="600" height="700" />
                     </div>
                   ) : (
                     <div className="leadership-image-frame">
@@ -786,7 +737,7 @@ const [, setSchoolRooms] = useState<SchoolRoom[]>([]);  const [events, setEvents
                   <article className="news-card" key={item.id} onClick={() => setSelectedNews(item)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setSelectedNews(item); } }} role="button" tabIndex={0} aria-label={`${item.title} yangiligini batafsil ko‘rish`}>
                     <div className="news-card-button">
                       {item.image_url ? (
-                        <img src={item.image_url} alt={item.title} className="news-image" loading="eager" decoding="async" width="800" height="500" />
+                        <img src={item.image_url} alt={item.title} className="news-image" loading="lazy" decoding="async" width="800" height="500" />
                       ) : (
                         <div className="news-image-placeholder" aria-hidden="true">7-MAKTAB</div>
                       )}
@@ -812,7 +763,7 @@ const [, setSchoolRooms] = useState<SchoolRoom[]>([]);  const [events, setEvents
             <div className="news-modal-content" onClick={(e) => e.stopPropagation()}>
               <button type="button" className="news-modal-close" onClick={() => setSelectedNews(null)} aria-label="Yangilik oynasini yopish">×</button>
               {selectedNews.image_url && (
-                <img src={selectedNews.image_url} alt={selectedNews.title} className="news-modal-image" loading="eager" decoding="async" width="1200" height="700" />
+                <img src={selectedNews.image_url} alt={selectedNews.title} className="news-modal-image" loading="lazy" decoding="async" width="1200" height="700" />
               )}
               <div className="news-modal-body">
                 <p className="news-modal-date">{new Date(selectedNews.created_at).toLocaleDateString("uz-UZ")}</p>
@@ -843,7 +794,7 @@ const [, setSchoolRooms] = useState<SchoolRoom[]>([]);  const [events, setEvents
                   {(showAllEvents ? events : events.slice(0, 6)).map((event) => (
                     <article className="event-card" key={event.id}>
                       {event.image_url ? (
-                        <img src={event.image_url} alt={event.title} className="event-image" loading="eager" decoding="async" width="800" height="500" />
+                        <img src={event.image_url} alt={event.title} className="event-image" loading="lazy" decoding="async" width="800" height="500" />
                       ) : (
                         <div className="event-image-placeholder">📅</div>
                       )}
@@ -884,7 +835,7 @@ const [, setSchoolRooms] = useState<SchoolRoom[]>([]);  const [events, setEvents
             <div className="gallery-grid">
               {galleryImages.map((image, index) => (
                 <button type="button" key={`${image.id}-${index}`} className={`gallery-item ${index === 0 ? "large" : ""}`} onClick={() => setSelectedImage(index)} aria-label={`${image.title || "7-Maktab"} rasmini kattalashtirish`}>
-                  <img src={image.image_url} alt={image.title || "7-Maktab"} loading="eager" decoding="async" width="800" height="600" />
+                  <img src={image.image_url} alt={image.title || "7-Maktab"} loading="lazy" decoding="async" width="800" height="600" />
                   <div className="gallery-overlay">
                     <strong>{image.title || "7-Maktab"}</strong>
                     <small>{image.description || "Maktab hayoti"}</small>
@@ -899,7 +850,7 @@ const [, setSchoolRooms] = useState<SchoolRoom[]>([]);  const [events, setEvents
           <div className="lightbox" onClick={() => setSelectedImage(null)}>
             <button type="button" className="lightbox-close" onClick={(e) => { e.stopPropagation(); setSelectedImage(null); }} aria-label="Rasmni yopish">×</button>
             <button type="button" className="lightbox-prev" onClick={(e) => { e.stopPropagation(); setSelectedImage((current) => { const images = galleryImages; if (current === null) return 0; return current === 0 ? images.length - 1 : current - 1; }); }} aria-label="Oldingi rasm">←</button>
-            <img src={galleryImages[selectedImage]?.image_url} alt="7-Maktab" className="lightbox-image" loading="eager" decoding="async" width="1200" height="900" onClick={(e) => e.stopPropagation()} />
+            <img src={galleryImages[selectedImage]?.image_url} alt="7-Maktab" className="lightbox-image" loading="lazy" decoding="async" width="1200" height="900" onClick={(e) => e.stopPropagation()} />
             <button type="button" className="lightbox-next" onClick={(e) => { e.stopPropagation(); setSelectedImage((current) => { const images = galleryImages; if (current === null) return 0; return current === images.length - 1 ? 0 : current + 1; }); }} aria-label="Keyingi rasm">→</button>
             <div className="lightbox-counter">{selectedImage + 1} / {galleryImages.length}</div>
           </div>
@@ -927,7 +878,7 @@ const [, setSchoolRooms] = useState<SchoolRoom[]>([]);  const [events, setEvents
                   <article className="achievement-public-card" key={achievement.id}>
                     {achievement.image_url ? (
                       <div className="achievement-public-image-wrap">
-                        <img src={achievement.image_url} alt={achievement.title} className="achievement-public-image" loading="eager" decoding="async" width="800" height="500" />
+                        <img src={achievement.image_url} alt={achievement.title} className="achievement-public-image" loading="lazy" decoding="async" width="800" height="500" />
                       </div>
                     ) : (
                       <div className="achievement-public-placeholder">🏆</div>
@@ -1088,10 +1039,10 @@ const [, setSchoolRooms] = useState<SchoolRoom[]>([]);  const [events, setEvents
           <p className="site-loader-message">Maktab sayti yuklanmoqda...</p>
           <div className="site-loader-spinner" aria-hidden="true" />
           <div className="site-loader-progress">
-            <span style={{ width: preloadImageTotal ? `${Math.round((preloadedImageCount / preloadImageTotal) * 100)}%` : "8%" }} />
+            <span style={{ width: "100%" }} />
           </div>
           <small>{initialDataReady
-            ? `${preloadedImageCount} / ${preloadImageTotal} ta rasm yuklandi`
+            ? "Sahifa tayyor"
             : "Ma’lumotlar yuklanmoqda..."}</small>
         </div>
       )}
