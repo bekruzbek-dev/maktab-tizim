@@ -128,8 +128,6 @@ function App() {
   const [schoolSettings, setSchoolSettings] = useState<SchoolSettings | null>(null);
   const [heroImage, setHeroImage] = useState("/images.jpg");
   const [loading, setLoading] = useState(true);
-  const [initialDataReady, setInitialDataReady] = useState(false);
-  const [initialLoaderVisible, setInitialLoaderVisible] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
   const [showTop, setShowTop] = useState(false);
   const [selectedImage, setSelectedImage] = useState<number | null>(null);
@@ -159,7 +157,7 @@ const [, setSchoolRooms] = useState<SchoolRoom[]>([]);  const [events, setEvents
       loadEvents(),
       loadAchievements(),
       loadSchoolPages(),
-    ]).then(() => setInitialDataReady(true));
+    ]);
 
     const elements = document.querySelectorAll(".scroll-reveal");
     const observer = new IntersectionObserver(
@@ -263,10 +261,6 @@ const [, setSchoolRooms] = useState<SchoolRoom[]>([]);  const [events, setEvents
     setHeroImage(remoteImage || "/images.jpg");
   }, [schoolSettings?.school_image_url]);
 
-  // Ma'lumotlar kelishi bilan sahifani ochamiz; pastdagi rasmlar lazy yuklanadi.
-  useEffect(() => {
-    if (initialDataReady) setInitialLoaderVisible(false);
-  }, [initialDataReady]);
 
 
 
@@ -461,21 +455,6 @@ const [, setSchoolRooms] = useState<SchoolRoom[]>([]);  const [events, setEvents
           </div>
         </footer>
       </div>
-      {initialLoaderVisible && (
-        <div className="site-initial-loader" role="status" aria-live="polite">
-          <div className="site-loader-logo"><span>7</span></div>
-          <p className="site-loader-kicker">BALIҚCHI TUMANI</p>
-          <h2>7-MAKTAB</h2>
-          <p className="site-loader-message">Maktab sayti yuklanmoqda...</p>
-          <div className="site-loader-spinner" aria-hidden="true" />
-          <div className="site-loader-progress">
-            <span style={{ width: "100%" }} />
-          </div>
-          <small>{initialDataReady
-            ? "Sahifa tayyor"
-            : "Ma’lumotlar yuklanmoqda..."}</small>
-        </div>
-      )}
       </>
     );
   }
@@ -553,7 +532,7 @@ const [, setSchoolRooms] = useState<SchoolRoom[]>([]);  const [events, setEvents
                 decoding="async"
               />
               <div className="hero-photo-overlay">
-                <h3>7-sonli umumiy o‘rta ta’lim maktabi</h3>
+                <h2>7-sonli umumiy o‘rta ta’lim maktabi</h2>
                 <p>Ta'lim • Tarbiya • Kelajak</p>
               </div>
             </div>
@@ -1007,7 +986,7 @@ const [, setSchoolRooms] = useState<SchoolRoom[]>([]);  const [events, setEvents
               <strong>
                 {schoolSettings?.legal_address || schoolSettings?.address || "Baliqchi tumani “Barkamol MFY”, Yangi yo‘l ko‘chasi 28-uy"}
               </strong>
-              <h5>Aloqa 📞</h5>
+              <p className="footer-contact-label">Aloqa 📞</p>
               <strong>{schoolSettings?.phone || "+998 97 169 08 07"}</strong>
               {schoolSettings?.email && <p>✉️ {schoolSettings.email}</p>}
             </div>
@@ -1031,21 +1010,6 @@ const [, setSchoolRooms] = useState<SchoolRoom[]>([]);  const [events, setEvents
 
       
     </div>
-    {initialLoaderVisible && (
-        <div className="site-initial-loader" role="status" aria-live="polite">
-          <div className="site-loader-logo"><span>7</span></div>
-          <p className="site-loader-kicker">BALIҚCHI TUMANI</p>
-          <h2>7-MAKTAB</h2>
-          <p className="site-loader-message">Maktab sayti yuklanmoqda...</p>
-          <div className="site-loader-spinner" aria-hidden="true" />
-          <div className="site-loader-progress">
-            <span style={{ width: "100%" }} />
-          </div>
-          <small>{initialDataReady
-            ? "Sahifa tayyor"
-            : "Ma’lumotlar yuklanmoqda..."}</small>
-        </div>
-      )}
     </>
   );
 }
