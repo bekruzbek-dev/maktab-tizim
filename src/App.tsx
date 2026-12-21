@@ -126,6 +126,7 @@ function getCurrentSlug() {
 function App() {
   const [news, setNews] = useState<News[]>([]);
   const [schoolSettings, setSchoolSettings] = useState<SchoolSettings | null>(null);
+  const [heroImage, setHeroImage] = useState("/images.jpg");
   const [loading, setLoading] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
   const [showTop, setShowTop] = useState(false);
@@ -145,6 +146,11 @@ const [, setSchoolRooms] = useState<SchoolRoom[]>([]);  const [events, setEvents
   );
 
 
+
+  useEffect(() => {
+    const remoteImage = schoolSettings?.school_image_url;
+    setHeroImage(remoteImage || "/images.jpg");
+  }, [schoolSettings?.school_image_url]);
 
   useEffect(() => {
     let active = true;
@@ -493,7 +499,7 @@ const [, setSchoolRooms] = useState<SchoolRoom[]>([]);  const [events, setEvents
 
             <div className="hero-card">
               <img
-                src="/7-mk.jpg"
+                src={heroImage}
                 alt="7-sonli umumiy o‘rta ta’lim maktabi"
                 className="school-photo"
                 width="900"
