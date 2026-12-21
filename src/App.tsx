@@ -400,6 +400,13 @@ const [, setSchoolRooms] = useState<SchoolRoom[]>([]);  const [events, setEvents
   if (currentPage && !staticPageSlugs.has(currentPageSlug)) {
     return (
       <>
+      {loading && (
+      <div className="site-loading-indicator" role="status" aria-live="polite">
+        <span className="site-loading-mark">7</span>
+        <span className="site-loading-spinner" aria-hidden="true" />
+        <span>7-MAKTAB yuklanmoqda...</span>
+      </div>
+    )}
       <div className="site">
         <header className="navbar">
           <div className="container nav-inner">
@@ -464,7 +471,14 @@ const [, setSchoolRooms] = useState<SchoolRoom[]>([]);  const [events, setEvents
 
   return (
     <>
-    <div className="site">
+    {loading && (
+      <div className="site-loading-indicator" role="status" aria-live="polite">
+        <span className="site-loading-mark">7</span>
+        <span className="site-loading-spinner" aria-hidden="true" />
+        <span>7-MAKTAB yuklanmoqda...</span>
+      </div>
+    )}
+      <div className="site">
       <header className="navbar">
         <div className="container nav-inner">
           <a href="#home" className="logo">
