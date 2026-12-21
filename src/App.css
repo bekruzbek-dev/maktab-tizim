@@ -3324,3 +3324,21 @@ footer {
     border-radius: 12px;
   }
 }
+
+
+/* Rahbariyat rasmlari: 100% masshtabda, kesilmasdan ko'rsatish */
+.leadership-image-frame {
+  background: #f8fafc;
+}
+
+.leadership-image-frame > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  transform: none !important;
+}
+
+.leadership-card:hover .leadership-image-frame > img {
+  transform: none !important;
+}
