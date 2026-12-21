@@ -1,6 +1,21 @@
 # 7-sonli umumiy o‘rta ta’lim maktabi
 
-> 7-MAKTAB rasmiy veb-sayti. Maktab yangiliklari, tadbirlar, rahbariyat, yutuqlar va aloqa ma’lumotlari.
+> 7-MAKTAB rasmiy veb-sayti. Maktab haqidagi ma’lumotlar, yangiliklar, tadbirlar, rahbariyat, yutuqlar va aloqa ma’lumotlari.
 
-- Website: https://maktab-tizim.bekruz219.workers.dev/
-- Language: Uzbek
+## Rasmiy manbalar
+
+- [Rasmiy veb-sayt](https://maktab-tizim.bekruz219.workers.dev/)
+- [Maktab haqida](https://maktab-tizim.bekruz219.workers.dev/#about)
+- [Rahbariyat](https://maktab-tizim.bekruz219.workers.dev/#leadership)
+- [Yangiliklar](https://maktab-tizim.bekruz219.workers.dev/#news)
+- [Tadbirlar](https://maktab-tizim.bekruz219.workers.dev/#events)
+- [Fotogalereya](https://maktab-tizim.bekruz219.workers.dev/#gallery)
+- [Yutuqlar](https://maktab-tizim.bekruz219.workers.dev/#achievements)
+- [Aloqa](https://maktab-tizim.bekruz219.workers.dev/#contact)
+
+## Sayt haqida
+
+- Tashkilot: 7-sonli umumiy o‘rta ta’lim maktabi
+- Til: O‘zbek tili
+- Asosiy mavzular: umumiy ta’lim, maktab yangiliklari, tadbirlar, o‘quvchilar yutuqlari va maktab faoliyati.
+- Ma’lumot manbasi: yuqoridagi rasmiy veb-sayt sahifalari.
