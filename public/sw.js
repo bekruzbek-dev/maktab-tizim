@@ -1,19 +1,15 @@
-const CACHE_NAME = "7-maktab-pwa-v1";
-const APP_SHELL = ["/", "/pwa-icon.svg"];
+const CACHE_NAME = "7-maktab-pwa-v2";
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(APP_SHELL))
-      .then(() => self.skipWaiting())
-  );
+  event.waitUntil(self.skipWaiting());
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(
-        keys.filter((key) => key.startsWith("7-maktab-pwa-") && key !== CACHE_NAME)
+        keys
+          .filter((key) => key.startsWith("7-maktab-pwa-") && key !== CACHE_NAME)
           .map((key) => caches.delete(key))
       ))
       .then(() => self.clients.claim())
@@ -26,13 +22,14 @@ self.addEventListener("fetch", (event) => {
 
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
 
+  // Sahifalar doim tarmoqdan olinadi; internet bo'lmasa oxirgi keshlangan bosh sahifa ko'rsatiladi.
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request)
         .then((response) => {
           if (response.ok) {
             const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put("/", copy));
+            void caches.open(CACHE_NAME).then((cache) => cache.put("/", copy));
           }
           return response;
         })
@@ -41,18 +38,28 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  if (url.pathname.startsWith("/assets/") ||
-      /\.(?:css|js|svg|png|jpg|jpeg|webp|ico|woff2?)$/i.test(url.pathname)) {
+  // Faqat bir xil domen ichidagi statik fayllar keshlanadi.
+  if (
+    url.pathname.startsWith("/assets/") ||
+    /\.(?:css|js|svg|png|jpg|jpeg|webp|ico|woff2?)$/i.test(url.pathname)
+  ) {
     event.respondWith(
-      caches.match(request).then((cached) => {
-        const network = fetch(request).then((response) => {
+      caches.match(request).then(async (cached) => {
+        if (cached) return cached;
+
+        try {
+          const response = await fetch(request);
           if (response.ok) {
             const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+            void caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
           }
           return response;
-        });
-        return cached || network;
+        } catch (error) {
+          return new Response("Fayl hozircha mavjud emas. Internetni tekshiring.", {
+            status: 503,
+            headers: { "Content-Type": "text/plain; charset=utf-8" },
+          });
+        }
       })
     );
   }
