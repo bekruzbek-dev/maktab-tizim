@@ -3291,3 +3291,36 @@ footer {
 @media (max-width: 420px) {
   .leadership-image-frame { height: 270px; }
 }
+
+
+/* Telegram bot havolasi - asosiy menyuda alohida ajralib turadi */
+.nav-menu .telegram-nav-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 14px;
+  border: 1px solid rgba(34, 158, 217, .28);
+  border-radius: 999px;
+  background: #eaf7ff;
+  color: #087bb5;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background .2s ease, color .2s ease, transform .2s ease;
+}
+.nav-menu .telegram-nav-link:hover {
+  background: #229ed9;
+  color: #fff;
+  transform: translateY(-1px);
+}
+.nav-menu .telegram-nav-link:focus-visible {
+  outline: 3px solid #155eef;
+  outline-offset: 3px;
+}
+@media (max-width: 850px) {
+  .nav-menu .telegram-nav-link {
+    justify-content: flex-start;
+    width: 100%;
+    border-radius: 12px;
+  }
+}
