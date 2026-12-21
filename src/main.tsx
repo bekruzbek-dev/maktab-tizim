@@ -1,7 +1,9 @@
-import React from 'react'
+import React, { Suspense, lazy } from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App'
-import Admin from './Admin'
+
+// Admin panel alohida chunk: oddiy tashrif buyuruvchiga yuklanmaydi.
+const Admin = lazy(() => import('./Admin'))
 import './App.css'
 
 // PWA: HTTPS hostingda service worker ro‘yxatdan o‘tkaziladi.
@@ -17,6 +19,10 @@ const path = window.location.pathname
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    {path === '/admin' ? <Admin /> : <App />}
+    {path === '/admin' ? (
+      <Suspense fallback={<div className="site-loading-indicator" role="status">Admin panel yuklanmoqda...</div>}>
+        <Admin />
+      </Suspense>
+    ) : <App />}
   </React.StrictMode>,
 )
