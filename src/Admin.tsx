@@ -1464,6 +1464,25 @@ async function login() {
         <div className="admin-user" aria-label="Joriy foydalanuvchi: Administrator">
           👤 Administrator
         </div>
+        <a
+          href="https://t.me/maktab_admin_7_bot"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Telegram admin botni yangi oynada ochish"
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '8px',
+            padding: '10px 16px',
+            borderRadius: '10px',
+            background: '#229ED9',
+            color: '#fff',
+            textDecoration: 'none',
+            fontWeight: 600,
+          }}
+        >
+          ✈️ Telegram admin bot
+        </a>
       </div>
       {/* STATISTICS */}
       <section className="dashboard-stats" id="dashboard">
