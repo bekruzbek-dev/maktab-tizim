@@ -416,6 +416,7 @@ const [, setSchoolRooms] = useState<SchoolRoom[]>([]);  const [events, setEvents
 
             <nav className="nav-menu">
               <a href="/">Bosh sahifa</a>
+              <a href="https://t.me/maktab_admin_7_bot" target="_blank" rel="noopener noreferrer" className="telegram-nav-link"><span aria-hidden="true">✈</span> Telegram bot</a>
              
             </nav>
           </div>
@@ -494,6 +495,7 @@ const [, setSchoolRooms] = useState<SchoolRoom[]>([]);  const [events, setEvents
             <a href="#events" onClick={() => setMenuOpen(false)}>Tadbirlar</a>
             <a href="#gallery" onClick={() => setMenuOpen(false)}>Galereya</a>
             <a href="#achievements" onClick={() => setMenuOpen(false)}>Yutuqlar</a>
+            <a href="https://t.me/maktab_admin_7_bot" target="_blank" rel="noopener noreferrer" className="telegram-nav-link" onClick={() => setMenuOpen(false)} aria-label="7-MAKTAB Telegram botini ochish"><span aria-hidden="true">✈</span> Telegram bot</a>
 
             
             <a href="#contact" onClick={() => setMenuOpen(false)}>Aloqa</a>
