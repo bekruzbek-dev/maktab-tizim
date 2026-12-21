@@ -1,0 +1,33 @@
+{
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "7-sonli umumiy o‘rta ta’lim maktabi"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:maktab-tizim.bekruz219.workers.dev:school-website",
+      "displayName": "7-MAKTAB rasmiy veb-sayti",
+      "type": "text/html",
+      "url": "https://maktab-tizim.bekruz219.workers.dev/",
+      "description": "7-sonli umumiy o‘rta ta’lim maktabining rasmiy sayti. Maktab faoliyati, yangiliklar, tadbirlar, rahbariyat, yutuqlar va aloqa ma’lumotlari.",
+      "representativeQueries": [
+        "7-sonli maktab haqida rasmiy ma’lumotni qayerdan topsam bo‘ladi?",
+        "7-MAKTAB yangiliklari va tadbirlari qayerda e’lon qilinadi?",
+        "Maktab rahbariyati va aloqa ma’lumotlarini qayerdan ko‘rish mumkin?"
+      ],
+      "tags": ["maktab", "ta’lim", "O‘zbekiston", "yangiliklar"]
+    },
+    {
+      "identifier": "urn:air:maktab-tizim.bekruz219.workers.dev:school-site-guide",
+      "displayName": "7-MAKTAB sayt yo‘riqnomasi",
+      "type": "text/markdown",
+      "url": "https://maktab-tizim.bekruz219.workers.dev/llms.txt",
+      "description": "Rasmiy sayt bo‘limlari va maktab haqidagi ma’lumot manbalariga havolalar.",
+      "representativeQueries": [
+        "7-MAKTAB saytining bo‘limlariga qanday o‘taman?",
+        "Maktab haqidagi rasmiy ma’lumotlar va yangiliklar qayerda?"
+      ],
+      "tags": ["yo‘riqnoma", "maktab", "rasmiy manba"]
+    }
+  ]
+}
