@@ -148,6 +148,8 @@ const [, setSchoolRooms] = useState<SchoolRoom[]>([]);  const [events, setEvents
 
 
   useEffect(() => {
+    let active = true;
+
     void Promise.allSettled([
       loadNews(),
       loadSchoolSettings(),
@@ -157,7 +159,9 @@ const [, setSchoolRooms] = useState<SchoolRoom[]>([]);  const [events, setEvents
       loadEvents(),
       loadAchievements(),
       loadSchoolPages(),
-    ]);
+    ]).finally(() => {
+      if (active) setLoading(false);
+    });
 
     const elements = document.querySelectorAll(".scroll-reveal");
     const observer = new IntersectionObserver(
@@ -178,14 +182,13 @@ const [, setSchoolRooms] = useState<SchoolRoom[]>([]);  const [events, setEvents
     window.addEventListener("scroll", handleScroll, { passive: true });
 
     return () => {
+      active = false;
       observer.disconnect();
       window.removeEventListener("scroll", handleScroll);
     };
   }, []);
 
 
-  // Brauzerning ayrim Developer Tools yorliqlarini faqat to'sqinlik qilish
-  // darajasida cheklaydi. Bu haqiqiy xavfsizlik chegarasi hisoblanmaydi.
   useEffect(() => {
     const blockKeys = (event: KeyboardEvent) => {
       const key = event.key.toUpperCase();
@@ -300,13 +303,11 @@ const [, setSchoolRooms] = useState<SchoolRoom[]>([]);  const [events, setEvents
       .limit(6);
 
     if (error) {
-      console.error(error);
-      setLoading(false);
+      console.error("Yangiliklarni yuklashda xato:", error.message);
       return;
     }
 
     setNews(data || []);
-    setLoading(false);
   }
 
   async function loadGalleryImages() {
